@@ -13,9 +13,9 @@ class BlurVehiclePlateJob implements ShouldQueue
 {
     use Queueable;
 
-    public int $tries = 2;
+    public int $tries = 3;
 
-    public int $backoff = 10;
+    public int $backoff = 5;
 
     public function __construct(
         public readonly int $mediaId,
@@ -30,5 +30,9 @@ class BlurVehiclePlateJob implements ShouldQueue
         }
 
         $service->processMedia($media);
+
+        if (! app()->runningUnitTests()) {
+            usleep(1_100_000);
+        }
     }
 }

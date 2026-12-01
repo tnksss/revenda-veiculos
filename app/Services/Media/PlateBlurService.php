@@ -21,6 +21,10 @@ class PlateBlurService
             return false;
         }
 
+        if (app()->runningUnitTests() && $token !== 'fake-test-token') {
+            return false;
+        }
+
         $path = $media->getPath();
         if (! is_file($path) || ! is_readable($path)) {
             return false;
@@ -55,60 +59,69 @@ class PlateBlurService
     {
         $regions = (string) config('services.plate_recognizer.regions', 'br');
 
-        try {
-            $stream = fopen($imagePath, 'r');
-            if ($stream === false) {
-                return [];
-            }
-
-            $response = Http::withHeaders([
-                'Authorization' => "Token {$token}",
-            ])
-                ->timeout(15)
-                ->attach('upload', $stream, basename($imagePath))
-                ->post(self::API_URL, [
-                    'regions' => $regions,
-                ]);
-
-            if (is_resource($stream)) {
-                fclose($stream);
-            }
-
-            if (! $response->successful()) {
-                Log::warning('PlateRecognizer API retornou erro.', [
-                    'status' => $response->status(),
-                    'body' => $response->body(),
-                ]);
-
-                return [];
-            }
-
-            $results = $response->json('results', []);
-            if (! is_array($results)) {
-                return [];
-            }
-
-            $boxes = [];
-            foreach ($results as $result) {
-                $box = $result['box'] ?? null;
-                if (is_array($box) && isset($box['xmin'], $box['ymin'], $box['xmax'], $box['ymax'])) {
-                    $boxes[] = [
-                        'xmin' => (int) $box['xmin'],
-                        'ymin' => (int) $box['ymin'],
-                        'xmax' => (int) $box['xmax'],
-                        'ymax' => (int) $box['ymax'],
-                    ];
+        for ($attempt = 1; $attempt <= 3; $attempt++) {
+            try {
+                $stream = fopen($imagePath, 'r');
+                if ($stream === false) {
+                    return [];
                 }
+
+                $response = Http::withHeaders([
+                    'Authorization' => "Token {$token}",
+                ])
+                    ->timeout(15)
+                    ->attach('upload', $stream, basename($imagePath))
+                    ->post(self::API_URL, [
+                        'regions' => $regions,
+                    ]);
+
+                if (is_resource($stream)) {
+                    fclose($stream);
+                }
+
+                if ($response->status() === 429 && $attempt < 3) {
+                    usleep(1_250_000);
+                    continue;
+                }
+
+                if (! $response->successful()) {
+                    Log::warning('PlateRecognizer API retornou erro.', [
+                        'status' => $response->status(),
+                        'body' => $response->body(),
+                    ]);
+
+                    return [];
+                }
+
+                $results = $response->json('results', []);
+                if (! is_array($results)) {
+                    return [];
+                }
+
+                $boxes = [];
+                foreach ($results as $result) {
+                    $box = $result['box'] ?? null;
+                    if (is_array($box) && isset($box['xmin'], $box['ymin'], $box['xmax'], $box['ymax'])) {
+                        $boxes[] = [
+                            'xmin' => (int) $box['xmin'],
+                            'ymin' => (int) $box['ymin'],
+                            'xmax' => (int) $box['xmax'],
+                            'ymax' => (int) $box['ymax'],
+                        ];
+                    }
+                }
+
+                return $boxes;
+            } catch (Throwable $e) {
+                Log::warning('PlateRecognizer API falhou.', [
+                    'error' => $e->getMessage(),
+                ]);
+
+                return [];
             }
-
-            return $boxes;
-        } catch (Throwable $e) {
-            Log::warning('PlateRecognizer API falhou.', [
-                'error' => $e->getMessage(),
-            ]);
-
-            return [];
         }
+
+        return [];
     }
 
     /**
@@ -134,7 +147,6 @@ class PlateBlurService
             return false;
         }
 
-        // Corrige orientação EXIF em fotos tiradas diretamente no celular (JPEG)
         if ($type === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
             $exif = @exif_read_data($imagePath);
             $orientation = (int) ($exif['Orientation'] ?? 1);
@@ -176,7 +188,6 @@ class PlateBlurService
                     imagedestroy($crop);
                 }
             } else {
-                // Tarja escura elegante (#111827) com borda sutil (#374151)
                 $dark = imagecolorallocate($image, 17, 24, 39);
                 $border = imagecolorallocate($image, 55, 65, 81);
                 imagefilledrectangle($image, $x1, $y1, $x2, $y2, $dark);
