@@ -24,3 +24,9 @@ Route::middleware('auth')->group(function (): void {
 Route::post('/track-event', TrackEventController::class)
     ->middleware('throttle:60,1')
     ->name('track.event');
+
+Route::get('/robots.txt', [\App\Http\Controllers\Public\SeoController::class, 'robots'])->name('seo.robots');
+Route::get('/sitemap.xml', [\App\Http\Controllers\Public\SeoController::class, 'sitemap'])->name('seo.sitemap');
+
+Route::get('/robots.txt', [\App\Http\Controllers\Public\SeoController::class, 'robots'])->name('seo.robots');
+Route::get('/sitemap.xml', [\App\Http\Controllers\Public\SeoController::class, 'sitemap'])->name('seo.sitemap');

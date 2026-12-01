@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Enums\VehicleStatus;
+use App\Models\Vehicle;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+it('serves dynamic robots.txt blocking admin and pointing to sitemap', function () {
+    $response = $this->get('/robots.txt');
+
+    $response->assertOk()
+        ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
+        ->assertSee('User-agent: *')
+        ->assertSee('Disallow: /admin')
+        ->assertSee('Sitemap: ' . url('/sitemap.xml'));
+});
+
+it('serves dynamic sitemap.xml listing only publicly visible vehicles and invalidates cache on changes', function () {
+    $visible = Vehicle::factory()->create([
+        'slug' => 'honda-civic-exl-2022',
+        'status' => VehicleStatus::Available,
+    ]);
+
+    $sold = Vehicle::factory()->create([
+        'slug' => 'toyota-corolla-xei-2020',
+        'status' => VehicleStatus::Sold,
+    ]);
+
+    $this->get('/sitemap.xml')
+        ->assertOk()
+        ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
+        ->assertSee(route('catalog.index'))
+        ->assertSee(route('catalog.show', ['slug' => $visible->slug]))
+        ->assertDontSee(route('catalog.show', ['slug' => $sold->slug]));
+
+    $newCar = Vehicle::factory()->create([
+        'slug' => 'jeep-compass-limited-2023',
+        'status' => VehicleStatus::Available,
+    ]);
+
+    $this->get('/sitemap.xml')
+        ->assertOk()
+        ->assertSee(route('catalog.show', ['slug' => $newCar->slug]));
+});

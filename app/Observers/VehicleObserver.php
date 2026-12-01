@@ -7,11 +7,19 @@ namespace App\Observers;
 use App\Enums\VehicleStatus;
 use App\Models\Vehicle;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 
 class VehicleObserver
 {
+    public function created(Vehicle $vehicle): void
+    {
+        Cache::forget('seo:sitemap:xml');
+    }
+
     public function updated(Vehicle $vehicle): void
     {
+        Cache::forget('seo:sitemap:xml');
+
         if ($vehicle->wasChanged('status')) {
             $rawOld = $vehicle->getOriginal('status');
             $oldStatus = $rawOld instanceof VehicleStatus
@@ -37,5 +45,15 @@ class VehicleObserver
                 'new_value' => "R$ {$newPrice}",
             ]);
         }
+    }
+
+    public function deleted(Vehicle $vehicle): void
+    {
+        Cache::forget('seo:sitemap:xml');
+    }
+
+    public function restored(Vehicle $vehicle): void
+    {
+        Cache::forget('seo:sitemap:xml');
     }
 }
