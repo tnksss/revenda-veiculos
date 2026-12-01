@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Observers;
 
 use App\Filament\Resources\LeadResource;
+use App\Mail\NewLeadAlertMail;
 use App\Models\Lead;
 use App\Models\User;
 use App\Support\StoreContact;
 use Filament\Notifications\Actions\Action;
 use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\Mail;
 
 class LeadObserver
 {
@@ -43,6 +45,12 @@ class LeadObserver
                         ->markAsRead(),
                 ])
                 ->sendToDatabase($recipients);
+        }
+
+        $alertEmail = (string) (config('store.notification_email') ?? config('services.store_alerts.notification_email') ?? '');
+
+        if ($alertEmail !== '' && filter_var($alertEmail, FILTER_VALIDATE_EMAIL)) {
+            Mail::to($alertEmail)->queue(new NewLeadAlertMail($lead));
         }
 
         if ($lead->assigned_to !== null) {
