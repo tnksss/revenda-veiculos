@@ -12,6 +12,7 @@ use App\Enums\VehicleStatus;
 use App\Filament\Resources\VehicleResource\Pages;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Services\Fipe\FipeCatalogService;
 use Filament\Forms;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Form;
@@ -46,6 +47,115 @@ class VehicleResource extends Resource
                         Forms\Components\Tabs\Tab::make('Dados Principais')
                             ->icon('heroicon-o-identification')
                             ->schema([
+                                Forms\Components\Section::make('Preenchimento Rápido via Tabela FIPE (Opcional)')
+                                    ->description('Selecione marca, modelo e ano para preencher os campos e consultar o valor de referência FIPE.')
+                                    ->icon('heroicon-o-sparkles')
+                                    ->collapsible()
+                                    ->collapsed(fn (string $operation): bool => $operation === 'edit')
+                                    ->columns(3)
+                                    ->schema([
+                                        Forms\Components\Select::make('fipe_brand_code')
+                                            ->label('1. Montadora (FIPE)')
+                                            ->placeholder('Pesquisar montadora...')
+                                            ->searchable()
+                                            ->live()
+                                            ->dehydrated(false)
+                                            ->options(fn (FipeCatalogService $fipe): array => $fipe->getBrands())
+                                            ->afterStateUpdated(function (?string $state, Forms\Set $set, FipeCatalogService $fipe): void {
+                                                $set('fipe_model_code', null);
+                                                $set('fipe_year_code', null);
+                                                $set('fipe_reference_price', null);
+
+                                                if ($state !== null && $state !== '') {
+                                                    $brands = $fipe->getBrands();
+                                                    if (isset($brands[$state])) {
+                                                        $set('brand', $fipe->normalizeBrandName($brands[$state]));
+                                                    }
+                                                }
+                                            }),
+
+                                        Forms\Components\Select::make('fipe_model_code')
+                                            ->label('2. Modelo / Versão (FIPE)')
+                                            ->placeholder('Selecione o modelo...')
+                                            ->searchable()
+                                            ->live()
+                                            ->dehydrated(false)
+                                            ->disabled(fn (Forms\Get $get): bool => empty($get('fipe_brand_code')))
+                                            ->options(function (Forms\Get $get, FipeCatalogService $fipe): array {
+                                                $brandCode = (string) ($get('fipe_brand_code') ?? '');
+
+                                                return $fipe->getModels($brandCode);
+                                            })
+                                            ->afterStateUpdated(function (?string $state, Forms\Get $get, Forms\Set $set, FipeCatalogService $fipe): void {
+                                                $set('fipe_year_code', null);
+                                                $set('fipe_reference_price', null);
+
+                                                $brandCode = (string) ($get('fipe_brand_code') ?? '');
+                                                if ($brandCode !== '' && $state !== null && $state !== '') {
+                                                    $models = $fipe->getModels($brandCode);
+                                                    if (isset($models[$state])) {
+                                                        $parsed = $fipe->parseModelAndVersion($models[$state]);
+                                                        $set('model', $parsed['model']);
+                                                        $set('version', $parsed['version']);
+
+                                                        if ($parsed['transmission'] !== null) {
+                                                            $set('transmission', $parsed['transmission']->value);
+                                                        }
+
+                                                        if ($parsed['fuel_type'] !== null) {
+                                                            $set('fuel_type', $parsed['fuel_type']->value);
+                                                        }
+                                                    }
+                                                }
+                                            }),
+
+                                        Forms\Components\Select::make('fipe_year_code')
+                                            ->label('3. Ano / Combustível (FIPE)')
+                                            ->placeholder('Selecione o ano...')
+                                            ->live()
+                                            ->dehydrated(false)
+                                            ->disabled(fn (Forms\Get $get): bool => empty($get('fipe_model_code')))
+                                            ->options(function (Forms\Get $get, FipeCatalogService $fipe): array {
+                                                $brandCode = (string) ($get('fipe_brand_code') ?? '');
+                                                $modelCode = (string) ($get('fipe_model_code') ?? '');
+
+                                                return $fipe->getYears($brandCode, $modelCode);
+                                            })
+                                            ->afterStateUpdated(function (?string $state, Forms\Get $get, Forms\Set $set, FipeCatalogService $fipe): void {
+                                                $brandCode = (string) ($get('fipe_brand_code') ?? '');
+                                                $modelCode = (string) ($get('fipe_model_code') ?? '');
+
+                                                if ($brandCode === '' || $modelCode === '' || $state === null || $state === '') {
+                                                    return;
+                                                }
+
+                                                $details = $fipe->getVehicleDetails($brandCode, $modelCode, $state);
+                                                if ($details === null) {
+                                                    return;
+                                                }
+
+                                                if (isset($details['modelYear']) && (int) $details['modelYear'] > 1950 && (int) $details['modelYear'] <= (int) date('Y') + 1) {
+                                                    $set('year_model', (int) $details['modelYear']);
+                                                }
+
+                                                $fuelEnum = $fipe->mapFipeFuelToEnum(isset($details['fuel']) ? (string) $details['fuel'] : null);
+                                                if ($fuelEnum !== null) {
+                                                    $set('fuel_type', $fuelEnum->value);
+                                                }
+
+                                                if (isset($details['price'])) {
+                                                    $refMonth = isset($details['referenceMonth']) ? " ({$details['referenceMonth']})" : '';
+                                                    $codeFipe = isset($details['codeFipe']) ? " • Cód. FIPE: {$details['codeFipe']}" : '';
+                                                    $set('fipe_reference_price', "{$details['price']}{$refMonth}{$codeFipe}");
+                                                }
+                                            }),
+
+                                        Forms\Components\Placeholder::make('fipe_price_preview')
+                                            ->label('Referência Tabela FIPE')
+                                            ->content(fn (Forms\Get $get): string => (string) ($get('fipe_reference_price') ?: 'Selecione o ano acima para consultar o valor médio FIPE'))
+                                            ->columnSpanFull(),
+                                    ]),
+
                                 Forms\Components\Section::make('Identificação do Veículo')
                                     ->columns(3)
                                     ->schema([
