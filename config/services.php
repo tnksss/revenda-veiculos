@@ -40,4 +40,10 @@ return [
         'clarity_id' => env('ANALYTICS_CLARITY_ID'),
     ],
 
+
+    'plate_recognizer' => [
+        'token' => env('PLATE_RECOGNIZER_TOKEN'),
+        'regions' => env('PLATE_RECOGNIZER_REGIONS', 'br'),
+        'mode' => env('PLATE_RECOGNIZER_MODE', 'cover'), // cover (tarja limpa) ou blur (desfoque)
+    ],
 ];
