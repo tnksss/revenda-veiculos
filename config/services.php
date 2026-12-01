@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'analytics' => [
+        'ga4_id' => env('ANALYTICS_GA4_ID'),
+        'clarity_id' => env('ANALYTICS_CLARITY_ID'),
+    ],
+
 ];

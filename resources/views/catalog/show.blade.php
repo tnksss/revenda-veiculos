@@ -232,7 +232,7 @@
                 </div>
 
                 <div class="mt-8 space-y-3">
-                    <a href="{{ \App\Support\StoreContact::whatsappUrl(urldecode($whatsappMessage)) }}"
+                    <a href="{{ \App\Support\StoreContact::whatsappUrl(urldecode($whatsappMessage)) }}" data-track-event="whatsapp_click" data-vehicle-id="{{ $vehicle->id }}"
                        target="_blank"
                        rel="noopener noreferrer"
                        class="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-5 rounded-xl transition shadow-sm">

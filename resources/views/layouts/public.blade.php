@@ -12,6 +12,7 @@
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <x-analytics-scripts />
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased flex flex-col min-h-screen">
     <header class="bg-slate-900 text-white shadow-md sticky top-0 z-40">
@@ -52,7 +53,7 @@
             </div>
 
             <div class="flex flex-col items-start md:items-end justify-between gap-4">
-                <a href="{{ \App\Support\StoreContact::whatsappUrl('Olá! Vim pelo site da Tobias Veículos e gostaria de atendimento.') }}"
+                <a href="{{ \App\Support\StoreContact::whatsappUrl('Olá! Vim pelo site da Tobias Veículos e gostaria de atendimento.') }}" data-track-event="whatsapp_click"
                    target="_blank"
                    rel="noopener noreferrer"
                    class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-5 py-2.5 rounded-xl transition">

@@ -221,4 +221,9 @@ class Vehicle extends Model implements HasMedia
             'created_at' => now(),
         ]);
     }
+    public function siteEvents(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(\App\Models\SiteEvent::class);
+    }
+
 }
