@@ -14,6 +14,8 @@ class PlateBlurService
 {
     private const API_URL = 'https://api.platerecognizer.com/v1/plate-reader/';
 
+    private const MAX_API_WIDTH = 1600;
+
     public function processMedia(Media $media): bool
     {
         $token = (string) config('services.plate_recognizer.token', '');
@@ -58,70 +60,141 @@ class PlateBlurService
     public function detectPlateBoxes(string $imagePath, string $token): array
     {
         $regions = (string) config('services.plate_recognizer.regions', 'br');
+        [$uploadPath, $scaleX, $scaleY, $isTemp] = $this->prepareUploadFile($imagePath);
 
-        for ($attempt = 1; $attempt <= 3; $attempt++) {
-            try {
-                $stream = fopen($imagePath, 'r');
-                if ($stream === false) {
-                    return [];
-                }
-
-                $response = Http::withHeaders([
-                    'Authorization' => "Token {$token}",
-                ])
-                    ->timeout(15)
-                    ->attach('upload', $stream, basename($imagePath))
-                    ->post(self::API_URL, [
-                        'regions' => $regions,
-                    ]);
-
-                if (is_resource($stream)) {
-                    fclose($stream);
-                }
-
-                if ($response->status() === 429 && $attempt < 3) {
-                    usleep(1_250_000);
-                    continue;
-                }
-
-                if (! $response->successful()) {
-                    Log::warning('PlateRecognizer API retornou erro.', [
-                        'status' => $response->status(),
-                        'body' => $response->body(),
-                    ]);
-
-                    return [];
-                }
-
-                $results = $response->json('results', []);
-                if (! is_array($results)) {
-                    return [];
-                }
-
-                $boxes = [];
-                foreach ($results as $result) {
-                    $box = $result['box'] ?? null;
-                    if (is_array($box) && isset($box['xmin'], $box['ymin'], $box['xmax'], $box['ymax'])) {
-                        $boxes[] = [
-                            'xmin' => (int) $box['xmin'],
-                            'ymin' => (int) $box['ymin'],
-                            'xmax' => (int) $box['xmax'],
-                            'ymax' => (int) $box['ymax'],
-                        ];
+        try {
+            for ($attempt = 1; $attempt <= 3; $attempt++) {
+                try {
+                    $stream = fopen($uploadPath, 'r');
+                    if ($stream === false) {
+                        return [];
                     }
+
+                    $response = Http::withHeaders([
+                        'Authorization' => "Token {$token}",
+                    ])
+                        ->timeout(20)
+                        ->attach('upload', $stream, basename($uploadPath))
+                        ->post(self::API_URL, [
+                            'regions' => $regions,
+                        ]);
+
+                    if (is_resource($stream)) {
+                        fclose($stream);
+                    }
+
+                    if ($response->status() === 429 && $attempt < 3) {
+                        usleep(1_250_000);
+                        continue;
+                    }
+
+                    if (! $response->successful()) {
+                        Log::warning('PlateRecognizer API retornou erro.', [
+                            'status' => $response->status(),
+                            'body' => $response->body(),
+                        ]);
+
+                        return [];
+                    }
+
+                    $results = $response->json('results', []);
+                    if (! is_array($results)) {
+                        return [];
+                    }
+
+                    $boxes = [];
+                    foreach ($results as $result) {
+                        $box = $result['box'] ?? null;
+                        if (is_array($box) && isset($box['xmin'], $box['ymin'], $box['xmax'], $box['ymax'])) {
+                            $boxes[] = [
+                                'xmin' => (int) round(((int) $box['xmin']) * $scaleX),
+                                'ymin' => (int) round(((int) $box['ymin']) * $scaleY),
+                                'xmax' => (int) round(((int) $box['xmax']) * $scaleX),
+                                'ymax' => (int) round(((int) $box['ymax']) * $scaleY),
+                            ];
+                        }
+                    }
+
+                    return $boxes;
+                } catch (Throwable $e) {
+                    Log::warning('PlateRecognizer API falhou.', [
+                        'error' => $e->getMessage(),
+                    ]);
+
+                    return [];
                 }
+            }
 
-                return $boxes;
-            } catch (Throwable $e) {
-                Log::warning('PlateRecognizer API falhou.', [
-                    'error' => $e->getMessage(),
-                ]);
-
-                return [];
+            return [];
+        } finally {
+            if ($isTemp && is_file($uploadPath)) {
+                @unlink($uploadPath);
             }
         }
+    }
 
-        return [];
+    /**
+     * Garante que a imagem enviada à API respeite o limite gratuito (< 3 MB / 1600px)
+     * mantendo a escala exata para mapear as coordenadas na imagem original.
+     *
+     * @return array{0: string, 1: float, 2: float, 3: bool}
+     */
+    private function prepareUploadFile(string $imagePath): array
+    {
+        $info = @getimagesize($imagePath);
+        $fileSize = @filesize($imagePath) ?: 0;
+
+        if ($info === false) {
+            return [$imagePath, 1.0, 1.0, false];
+        }
+
+        [$origW, $origH, $type] = $info;
+
+        if ($origW <= self::MAX_API_WIDTH && $fileSize < 2_400_000) {
+            return [$imagePath, 1.0, 1.0, false];
+        }
+
+        $source = match ($type) {
+            IMAGETYPE_JPEG => @imagecreatefromjpeg($imagePath),
+            IMAGETYPE_PNG => @imagecreatefrompng($imagePath),
+            IMAGETYPE_WEBP => @imagecreatefromwebp($imagePath),
+            default => false,
+        };
+
+        if ($source === false) {
+            return [$imagePath, 1.0, 1.0, false];
+        }
+
+        if ($type === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
+            $exif = @exif_read_data($imagePath);
+            $orientation = (int) ($exif['Orientation'] ?? 1);
+            $source = match ($orientation) {
+                3 => imagerotate($source, 180, 0) ?: $source,
+                6 => imagerotate($source, -90, 0) ?: $source,
+                8 => imagerotate($source, 90, 0) ?: $source,
+                default => $source,
+            };
+            $origW = imagesx($source);
+            $origH = imagesy($source);
+        }
+
+        $targetW = min($origW, self::MAX_API_WIDTH);
+        $targetH = max(1, (int) round($origH * ($targetW / max(1, $origW))));
+
+        $resized = imagecreatetruecolor($targetW, $targetH);
+        imagecopyresampled($resized, $source, 0, 0, 0, 0, $targetW, $targetH, $origW, $origH);
+
+        $tmpFile = sys_get_temp_dir() . '/fipe_plate_' . uniqid('', true) . '.jpg';
+        $saved = imagejpeg($resized, $tmpFile, 82);
+
+        imagedestroy($resized);
+        imagedestroy($source);
+
+        if (! $saved) {
+            return [$imagePath, 1.0, 1.0, false];
+        }
+
+        return [$tmpFile, $origW / $targetW, $origH / $targetH, true];
     }
 
     /**
