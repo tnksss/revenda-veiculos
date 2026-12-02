@@ -100,3 +100,34 @@ it('excludes consigned vehicles from own immobilized capital KPI and never expos
         ->assertSee('50.000,00')
         ->assertDontSee('140.000,00');
 });
+
+it('saves vehicle edits in Filament even when transient FIPE helper fields are present in form state', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin, 'is_active' => true]);
+
+    $vehicle = Vehicle::factory()->create([
+        'status' => VehicleStatus::Preparation,
+        'acquisition_type' => VehicleAcquisitionType::Own,
+    ]);
+
+    $this->actingAs($admin);
+
+    Livewire::test(\App\Filament\Resources\VehicleResource\Pages\EditVehicle::class, [
+        'record' => $vehicle->getRouteKey(),
+    ])
+        ->set('data.fipe_brand_code', '25')
+        ->set('data.fipe_model_code', '5500')
+        ->set('data.fipe_year_code', '2022-5')
+        ->fillForm([
+            'acquisition_type' => VehicleAcquisitionType::Consigned->value,
+            'consignment_location' => ConsignmentLocation::OnSite->value,
+            'consignor_name' => 'Carlos Consignante',
+            'consignment_commission_type' => ConsignmentCommissionType::Percentage->value,
+            'consignment_commission_value' => 6,
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($vehicle->refresh())
+        ->acquisition_type->toBe(VehicleAcquisitionType::Consigned)
+        ->consignor_name->toBe('Carlos Consignante');
+});

@@ -9,6 +9,7 @@ use App\Filament\Resources\VehicleResource;
 use App\Models\Vehicle;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Support\Arr;
 
 class EditVehicle extends EditRecord
 {
@@ -25,6 +26,10 @@ class EditVehicle extends EditRecord
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
     protected function mutateFormDataBeforeFill(array $data): array
     {
         if ($this->record instanceof Vehicle) {
@@ -32,5 +37,19 @@ class EditVehicle extends EditRecord
         }
 
         return $data;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        return Arr::except($data, [
+            'fipe_brand_code',
+            'fipe_model_code',
+            'fipe_year_code',
+            'fipe_reference_price',
+        ]);
     }
 }
