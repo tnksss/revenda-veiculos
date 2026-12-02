@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\ConsignmentCommissionType;
+use App\Enums\ConsignmentLocation;
+use App\Enums\ConsignmentPayoutStatus;
 use App\Enums\FuelType;
 use App\Enums\TransmissionType;
+use App\Enums\VehicleAcquisitionType;
 use App\Enums\VehicleStatus;
 use App\Observers\VehicleObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -25,35 +29,6 @@ use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
-/**
- * @property int $id
- * @property string $brand
- * @property string $model
- * @property string $version
- * @property string $slug
- * @property int $year_manufacture
- * @property int $year_model
- * @property int $mileage
- * @property string $price
- * @property string|null $minimum_price
- * @property string|null $cost_price
- * @property string|null $plate
- * @property-read string $plate_ending
- * @property-read string|null $cover_url
- * @property string $color
- * @property TransmissionType $transmission
- * @property FuelType $fuel_type
- * @property VehicleStatus $status
- * @property bool $is_featured
- * @property string|null $description
- * @property array<int, string>|null $features
- * @property string|null $internal_notes
- * @property int|null $created_by
- * @property Carbon|null $sold_at
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
- * @property Carbon|null $deleted_at
- */
 #[ObservedBy([VehicleObserver::class])]
 class Vehicle extends Model implements HasMedia
 {
@@ -77,6 +52,18 @@ class Vehicle extends Model implements HasMedia
         'transmission',
         'fuel_type',
         'status',
+        'acquisition_type',
+        'consignment_location',
+        'consignor_name',
+        'consignor_document',
+        'consignor_phone',
+        'consignor_pix_key',
+        'consignment_commission_type',
+        'consignment_commission_value',
+        'consignor_net_amount',
+        'consignment_accepts_trade',
+        'consignment_payout_status',
+        'consignment_paid_at',
         'is_featured',
         'description',
         'features',
@@ -90,6 +77,18 @@ class Vehicle extends Model implements HasMedia
         'cost_price',
         'minimum_price',
         'internal_notes',
+        'acquisition_type',
+        'consignment_location',
+        'consignor_name',
+        'consignor_document',
+        'consignor_phone',
+        'consignor_pix_key',
+        'consignment_commission_type',
+        'consignment_commission_value',
+        'consignor_net_amount',
+        'consignment_accepts_trade',
+        'consignment_payout_status',
+        'consignment_paid_at',
     ];
 
     protected function casts(): array
@@ -101,11 +100,19 @@ class Vehicle extends Model implements HasMedia
             'price' => 'decimal:2',
             'minimum_price' => 'decimal:2',
             'cost_price' => 'decimal:2',
+            'consignment_commission_value' => 'decimal:2',
+            'consignor_net_amount' => 'decimal:2',
+            'consignment_accepts_trade' => 'boolean',
+            'consignment_paid_at' => 'datetime',
             'is_featured' => 'boolean',
             'features' => 'array',
             'transmission' => TransmissionType::class,
             'fuel_type' => FuelType::class,
             'status' => VehicleStatus::class,
+            'acquisition_type' => VehicleAcquisitionType::class,
+            'consignment_location' => ConsignmentLocation::class,
+            'consignment_commission_type' => ConsignmentCommissionType::class,
+            'consignment_payout_status' => ConsignmentPayoutStatus::class,
             'sold_at' => 'datetime',
         ];
     }
@@ -118,6 +125,32 @@ class Vehicle extends Model implements HasMedia
                 $vehicle->slug = "{$baseSlug}-".strtolower(Str::random(6));
             }
         });
+    }
+
+    public function isConsigned(): bool
+    {
+        return $this->acquisition_type === VehicleAcquisitionType::Consigned;
+    }
+
+    public function calculateEstimatedStoreMargin(): float
+    {
+        $salePrice = (float) $this->price;
+
+        if (! $this->isConsigned()) {
+            return $this->cost_price !== null
+                ? max(0.0, $salePrice - (float) $this->cost_price)
+                : 0.0;
+        }
+
+        $commValue = (float) ($this->consignment_commission_value ?? 0);
+        $netOwner = (float) ($this->consignor_net_amount ?? 0);
+
+        return match ($this->consignment_commission_type) {
+            ConsignmentCommissionType::Percentage => round($salePrice * ($commValue / 100), 2),
+            ConsignmentCommissionType::FixedFee => $commValue,
+            ConsignmentCommissionType::NetToOwner => max(0.0, $salePrice - $netOwner),
+            default => 0.0,
+        };
     }
 
     protected function plate(): Attribute
@@ -221,9 +254,9 @@ class Vehicle extends Model implements HasMedia
             'created_at' => now(),
         ]);
     }
-    public function siteEvents(): \Illuminate\Database\Eloquent\Relations\HasMany
-    {
-        return $this->hasMany(\App\Models\SiteEvent::class);
-    }
 
+    public function siteEvents(): HasMany
+    {
+        return $this->hasMany(SiteEvent::class);
+    }
 }

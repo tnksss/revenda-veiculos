@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Reports;
 
+use App\Enums\VehicleAcquisitionType;
 use App\Models\User;
 use App\Models\Vehicle;
 use Illuminate\Database\Eloquent\Builder;
@@ -26,7 +27,6 @@ class ExportVehiclesCsvAction
                 return;
             }
 
-            // BOM UTF-8 para compatibilidade com Excel
             fwrite($handle, "\xEF\xBB\xBF");
 
             $headers = [
@@ -40,13 +40,16 @@ class ExportVehiclesCsvAction
                 'Combustivel',
                 'Cor',
                 'Status',
+                'Regime',
                 'Preco Venda (R$)',
             ];
 
             if ($isAdmin) {
                 $headers[] = 'Placa';
                 $headers[] = 'Preco Custo (R$)';
-                $headers[] = 'Margem Bruta (R$)';
+                $headers[] = 'Liquido Consignante (R$)';
+                $headers[] = 'Margem / Comissao Est. (R$)';
+                $headers[] = 'Proprietario Consignante';
             }
 
             fputcsv($handle, $headers, ';');
@@ -54,21 +57,29 @@ class ExportVehiclesCsvAction
             $query->chunk(200, function ($vehicles) use ($handle, $isAdmin): void {
                 /** @var Vehicle $vehicle */
                 foreach ($vehicles as $vehicle) {
+                    $acquisitionLabel = ($vehicle->acquisition_type ?? VehicleAcquisitionType::Own)->getLabel();
+
                     $row = [
-                        $vehicle->id, $vehicle->brand,
-                        $vehicle->model, $vehicle->version ?? '',
+                        $vehicle->id,
+                        $vehicle->brand,
+                        $vehicle->model,
+                        $vehicle->version ?? '',
                         "{$vehicle->year_manufacture}/{$vehicle->year_model}",
                         $vehicle->mileage,
-                        $vehicle->transmission->getLabel(), $vehicle->fuel_type->getLabel(),
-                        $vehicle->color, $vehicle->status->getLabel(),
+                        $vehicle->transmission->getLabel(),
+                        $vehicle->fuel_type->getLabel(),
+                        $vehicle->color,
+                        $vehicle->status->getLabel(),
+                        $acquisitionLabel,
                         number_format((float) $vehicle->price, 2, ',', '.'),
                     ];
 
                     if ($isAdmin) {
-                        $margin = (float) $vehicle->price - (float) $vehicle->cost_price;
                         $row[] = $vehicle->plate;
-                        $row[] = number_format((float) $vehicle->cost_price, 2, ',', '.');
-                        $row[] = number_format($margin, 2, ',', '.');
+                        $row[] = $vehicle->cost_price !== null ? number_format((float) $vehicle->cost_price, 2, ',', '.') : '';
+                        $row[] = $vehicle->consignor_net_amount !== null ? number_format((float) $vehicle->consignor_net_amount, 2, ',', '.') : '';
+                        $row[] = number_format($vehicle->calculateEstimatedStoreMargin(), 2, ',', '.');
+                        $row[] = $vehicle->consignor_name ?? '';
                     }
 
                     fputcsv($handle, $row, ';');

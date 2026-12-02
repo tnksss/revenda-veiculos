@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Filament\Widgets;
 
+use App\Enums\ConsignmentPayoutStatus;
 use App\Enums\LeadStatus;
+use App\Enums\VehicleAcquisitionType;
 use App\Enums\VehicleStatus;
 use App\Models\Lead;
 use App\Models\User;
@@ -29,7 +31,10 @@ class InventoryOverviewWidget extends BaseWidget
 
         $totalInYard = Vehicle::query()->whereIn('status', $activeStatuses)->count();
         $availableCount = Vehicle::query()->where('status', VehicleStatus::Available)->count();
-        $preparationCount = Vehicle::query()->where('status', VehicleStatus::Preparation)->count();
+        $consignedActiveCount = Vehicle::query()
+            ->whereIn('status', $activeStatuses)
+            ->where('acquisition_type', VehicleAcquisitionType::Consigned)
+            ->count();
 
         $newLeadsCount = Lead::query()->where('status', LeadStatus::New)->count();
         $unassignedLeadsCount = Lead::query()->whereNull('assigned_to')->count();
@@ -43,7 +48,7 @@ class InventoryOverviewWidget extends BaseWidget
 
         $stats = [
             Stat::make('Veículos em Pátio', (string) $totalInYard)
-                ->description("{$availableCount} na vitrine • {$preparationCount} em preparação")
+                ->description("{$availableCount} na vitrine • {$consignedActiveCount} consignados")
                 ->descriptionIcon('heroicon-m-truck')
                 ->color('primary'),
 
@@ -59,20 +64,31 @@ class InventoryOverviewWidget extends BaseWidget
         ];
 
         if ($user?->isAdmin() === true) {
-            $totalCost = (float) Vehicle::query()
+            $activeVehicles = Vehicle::query()
                 ->whereIn('status', $activeStatuses)
+                ->get();
+
+            $ownCapitalCost = (float) $activeVehicles
+                ->where('acquisition_type', VehicleAcquisitionType::Own)
                 ->sum('cost_price');
 
-            $totalAsking = (float) Vehicle::query()
-                ->whereIn('status', $activeStatuses)
-                ->sum('price');
+            $potentialMargin = (float) $activeVehicles
+                ->sum(fn (Vehicle $v): float => $v->calculateEstimatedStoreMargin());
 
-            $potentialMargin = $totalAsking - $totalCost;
+            $pendingPayoutsCount = Vehicle::query()
+                ->where('acquisition_type', VehicleAcquisitionType::Consigned)
+                ->where('consignment_payout_status', ConsignmentPayoutStatus::AwaitingTransfer)
+                ->count();
 
-            $stats[] = Stat::make('Capital Imobilizado (Custo)', 'R$ '.number_format($totalCost, 2, ',', '.'))
-                ->description('Margem bruta estimada: R$ '.number_format($potentialMargin, 2, ',', '.'))
+            $desc = 'Receita/comissão est.: R$ '.number_format($potentialMargin, 2, ',', '.');
+            if ($pendingPayoutsCount > 0) {
+                $desc .= " • {$pendingPayoutsCount} repasse(s) pendente(s)";
+            }
+
+            $stats[] = Stat::make('Capital Imobilizado (Custo)', 'R$ '.number_format($ownCapitalCost, 2, ',', '.'))
+                ->description($desc)
                 ->descriptionIcon('heroicon-m-chart-bar')
-                ->color('info');
+                ->color($pendingPayoutsCount > 0 ? 'warning' : 'info');
         }
 
         return $stats;

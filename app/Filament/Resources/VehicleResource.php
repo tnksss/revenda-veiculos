@@ -6,8 +6,12 @@ namespace App\Filament\Resources;
 
 use App\Actions\Reports\ExportVehiclesCsvAction;
 use App\Actions\Vehicles\MarkVehicleAsSoldAction;
+use App\Enums\ConsignmentCommissionType;
+use App\Enums\ConsignmentLocation;
+use App\Enums\ConsignmentPayoutStatus;
 use App\Enums\FuelType;
 use App\Enums\TransmissionType;
+use App\Enums\VehicleAcquisitionType;
 use App\Enums\VehicleStatus;
 use App\Filament\Resources\VehicleResource\Pages;
 use App\Models\User;
@@ -39,6 +43,26 @@ class VehicleResource extends Resource
 
     public static function form(Form $form): Form
     {
+        $recalculateConsignment = static function (Forms\Get $get, Forms\Set $set): void {
+            if ($get('acquisition_type') !== VehicleAcquisitionType::Consigned->value) {
+                return;
+            }
+
+            $price = (float) ($get('price') ?? 0);
+            $commType = (string) ($get('consignment_commission_type') ?? ConsignmentCommissionType::Percentage->value);
+            $commValue = (float) ($get('consignment_commission_value') ?? 0);
+            $netOwner = (float) ($get('consignor_net_amount') ?? 0);
+
+            if ($commType === ConsignmentCommissionType::Percentage->value && $price > 0) {
+                $commission = round($price * ($commValue / 100), 2);
+                $set('consignor_net_amount', number_format(max(0, $price - $commission), 2, '.', ''));
+            } elseif ($commType === ConsignmentCommissionType::FixedFee->value && $price > 0) {
+                $set('consignor_net_amount', number_format(max(0, $price - $commValue), 2, '.', ''));
+            } elseif ($commType === ConsignmentCommissionType::NetToOwner->value && $price > 0) {
+                $set('consignment_commission_value', number_format(max(0, $price - $netOwner), 2, '.', ''));
+            }
+        };
+
         return $form
             ->schema([
                 Forms\Components\Tabs::make('Cadastro de Veículo')
@@ -227,6 +251,8 @@ class VehicleResource extends Resource
                                             ->prefix('R$')
                                             ->minValue(1000)
                                             ->step(0.01)
+                                            ->live(onBlur: true)
+                                            ->afterStateUpdated($recalculateConsignment)
                                             ->required(),
 
                                         Forms\Components\Select::make('status')
@@ -301,11 +327,13 @@ class VehicleResource extends Resource
                                     ->placeholder('Detalhes sobre estado de conservação, revisões em concessionária, condições de financiamento...'),
                             ]),
 
-                        Forms\Components\Tabs\Tab::make('Controle Interno (Restrito)')
+                        Forms\Components\Tabs\Tab::make('Controle Interno & Consignação')
                             ->icon('heroicon-o-lock-closed')
+                            ->badge(fn (Forms\Get $get): ?string => $get('acquisition_type') === VehicleAcquisitionType::Consigned->value ? 'Consignado' : null)
+                            ->badgeColor('warning')
                             ->schema([
-                                Forms\Components\Section::make('Dados Confidenciais da Loja')
-                                    ->description('Estas informações nunca são exibidas na vitrine pública (LGPD e margem comercial).')
+                                Forms\Components\Section::make('Identificação & Regime de Posse')
+                                    ->description('Informações internas da loja. Nunca são exibidas na vitrine pública.')
                                     ->columns(2)
                                     ->schema([
                                         Forms\Components\TextInput::make('plate')
@@ -316,12 +344,22 @@ class VehicleResource extends Resource
                                             ->unique(ignoreRecord: true)
                                             ->extraInputAttributes(['style' => 'text-transform: uppercase']),
 
+                                        Forms\Components\Select::make('acquisition_type')
+                                            ->label('Regime de Posse')
+                                            ->options(VehicleAcquisitionType::class)
+                                            ->default(VehicleAcquisitionType::Own->value)
+                                            ->required()
+                                            ->native(false)
+                                            ->live()
+                                            ->afterStateUpdated($recalculateConsignment),
+
                                         Forms\Components\TextInput::make('cost_price')
                                             ->label('Preço de Custo / Aquisição (R$)')
                                             ->numeric()
                                             ->prefix('R$')
                                             ->step(0.01)
-                                            ->visible(fn (): bool => auth()->user()?->isAdmin() ?? false),
+                                            ->visible(fn (Forms\Get $get): bool => (auth()->user()?->isAdmin() ?? false)
+                                                && ($get('acquisition_type') ?? VehicleAcquisitionType::Own->value) === VehicleAcquisitionType::Own->value),
 
                                         Forms\Components\TextInput::make('minimum_price')
                                             ->label('Piso de Negociação / Valor Mínimo (R$)')
@@ -329,14 +367,98 @@ class VehicleResource extends Resource
                                             ->prefix('R$')
                                             ->step(0.01)
                                             ->lte('price')
-                                            ->helperText('Valor mínimo autorizado para os vendedores consultarem sob demanda (com registro de auditoria).')
+                                            ->helperText('No consignado, deve cobrir o valor líquido do proprietário + comissão mínima da loja.')
+                                            ->visible(fn (): bool => auth()->user()?->isAdmin() ?? false),
+                                    ]),
+
+                                Forms\Components\Section::make('Gestão de Consignação')
+                                    ->description('Controle operacional para vendas e dados financeiros/PIX restritos ao gerente.')
+                                    ->icon('heroicon-o-user-group')
+                                    ->columns(2)
+                                    ->visible(fn (Forms\Get $get): bool => $get('acquisition_type') === VehicleAcquisitionType::Consigned->value)
+                                    ->schema([
+                                        Forms\Components\Select::make('consignment_location')
+                                            ->label('Localização Física do Veículo')
+                                            ->options(ConsignmentLocation::class)
+                                            ->default(ConsignmentLocation::OnSite->value)
+                                            ->required(fn (Forms\Get $get): bool => $get('acquisition_type') === VehicleAcquisitionType::Consigned->value)
+                                            ->native(false)
+                                            ->live(),
+
+                                        Forms\Components\Toggle::make('consignment_accepts_trade')
+                                            ->label('Proprietário aceita veículo na troca?')
+                                            ->helperText('Orienta o vendedor durante a negociação.')
+                                            ->inline(false)
+                                            ->default(false),
+
+                                        Forms\Components\TextInput::make('consignor_name')
+                                            ->label('Nome do Proprietário (Consignante)')
+                                            ->maxLength(120)
+                                            ->visible(fn (Forms\Get $get): bool => (auth()->user()?->isAdmin() ?? false)
+                                                || $get('consignment_location') === ConsignmentLocation::WithOwner->value),
+
+                                        Forms\Components\TextInput::make('consignor_phone')
+                                            ->label('Telefone / WhatsApp do Proprietário')
+                                            ->tel()
+                                            ->maxLength(25)
+                                            ->helperText('Visível ao vendedor quando o veículo está com o proprietário para agendar visita.')
+                                            ->visible(fn (Forms\Get $get): bool => (auth()->user()?->isAdmin() ?? false)
+                                                || $get('consignment_location') === ConsignmentLocation::WithOwner->value),
+
+                                        Forms\Components\TextInput::make('consignor_document')
+                                            ->label('CPF / CNPJ do Proprietário')
+                                            ->maxLength(20)
                                             ->visible(fn (): bool => auth()->user()?->isAdmin() ?? false),
 
-                                        Forms\Components\Textarea::make('internal_notes')
-                                            ->label('Observações Internas (Pátio / Reparos / Procedência)')
-                                            ->rows(4)
-                                            ->columnSpanFull(),
+                                        Forms\Components\TextInput::make('consignor_pix_key')
+                                            ->label('Chave PIX / Conta para Repasse')
+                                            ->maxLength(150)
+                                            ->visible(fn (): bool => auth()->user()?->isAdmin() ?? false),
+
+                                        Forms\Components\Select::make('consignment_commission_type')
+                                            ->label('Modelo de Comissão da Loja')
+                                            ->options(ConsignmentCommissionType::class)
+                                            ->default(ConsignmentCommissionType::Percentage->value)
+                                            ->native(false)
+                                            ->live()
+                                            ->afterStateUpdated($recalculateConsignment)
+                                            ->visible(fn (): bool => auth()->user()?->isAdmin() ?? false),
+
+                                        Forms\Components\TextInput::make('consignment_commission_value')
+                                            ->label(fn (Forms\Get $get): string => $get('consignment_commission_type') === ConsignmentCommissionType::Percentage->value
+                                                ? 'Percentual de Comissão (%)'
+                                                : 'Comissão / Ganho da Loja (R$)')
+                                            ->numeric()
+                                            ->step(0.01)
+                                            ->suffix(fn (Forms\Get $get): ?string => $get('consignment_commission_type') === ConsignmentCommissionType::Percentage->value ? '%' : null)
+                                            ->prefix(fn (Forms\Get $get): ?string => $get('consignment_commission_type') !== ConsignmentCommissionType::Percentage->value ? 'R$' : null)
+                                            ->readOnly(fn (Forms\Get $get): bool => $get('consignment_commission_type') === ConsignmentCommissionType::NetToOwner->value)
+                                            ->live(onBlur: true)
+                                            ->afterStateUpdated($recalculateConsignment)
+                                            ->visible(fn (): bool => auth()->user()?->isAdmin() ?? false),
+
+                                        Forms\Components\TextInput::make('consignor_net_amount')
+                                            ->label('Valor Líquido de Repasse ao Proprietário (R$)')
+                                            ->numeric()
+                                            ->prefix('R$')
+                                            ->step(0.01)
+                                            ->readOnly(fn (Forms\Get $get): bool => $get('consignment_commission_type') !== ConsignmentCommissionType::NetToOwner->value)
+                                            ->live(onBlur: true)
+                                            ->afterStateUpdated($recalculateConsignment)
+                                            ->visible(fn (): bool => auth()->user()?->isAdmin() ?? false),
+
+                                        Forms\Components\Select::make('consignment_payout_status')
+                                            ->label('Status do Repasse Financeiro')
+                                            ->options(ConsignmentPayoutStatus::class)
+                                            ->default(ConsignmentPayoutStatus::PendingSale->value)
+                                            ->native(false)
+                                            ->visible(fn (): bool => auth()->user()?->isAdmin() ?? false),
                                     ]),
+
+                                Forms\Components\Textarea::make('internal_notes')
+                                    ->label('Observações Internas (Pátio / Reparos / Procedência)')
+                                    ->rows(4)
+                                    ->columnSpanFull(),
                             ]),
                     ]),
             ]);
@@ -368,6 +490,20 @@ class VehicleResource extends Resource
                     ->searchable()
                     ->toggleable(),
 
+                Tables\Columns\TextColumn::make('acquisition_type')
+                    ->label('Regime')
+                    ->badge()
+                    ->description(function (Vehicle $record): ?string {
+                        if (! $record->isConsigned()) {
+                            return null;
+                        }
+
+                        return $record->consignment_location === ConsignmentLocation::WithOwner
+                            ? 'Com o dono (agendar)'
+                            : 'No pátio';
+                    })
+                    ->sortable(),
+
                 Tables\Columns\TextColumn::make('mileage')
                     ->label('KM')
                     ->numeric(thousandsSeparator: '.')
@@ -387,13 +523,21 @@ class VehicleResource extends Resource
                 Tables\Columns\IconColumn::make('is_featured')
                     ->label('Destaque')
                     ->boolean()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
                     ->label('Situação')
                     ->options(VehicleStatus::class)
                     ->multiple(),
+
+                Tables\Filters\SelectFilter::make('acquisition_type')
+                    ->label('Regime de Posse')
+                    ->options(VehicleAcquisitionType::class),
+
+                Tables\Filters\SelectFilter::make('consignment_payout_status')
+                    ->label('Repasse Consignado')
+                    ->options(ConsignmentPayoutStatus::class),
 
                 Tables\Filters\SelectFilter::make('fuel_type')
                     ->label('Combustível')
