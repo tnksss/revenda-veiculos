@@ -2,18 +2,6 @@
 
 return [
 
-    /*
-    |--------------------------------------------------------------------------
-    | Third Party Services
-    |--------------------------------------------------------------------------
-    |
-    | This file is for storing the credentials for third party services such
-    | as Resend, Postmark, AWS, and more. This file provides the de facto
-    | location for this type of information, allowing packages to have
-    | a conventional file to locate the various service credentials.
-    |
-    */
-
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
@@ -40,10 +28,19 @@ return [
         'clarity_id' => env('ANALYTICS_CLARITY_ID'),
     ],
 
-
     'plate_recognizer' => [
         'token' => env('PLATE_RECOGNIZER_TOKEN'),
         'regions' => env('PLATE_RECOGNIZER_REGIONS', 'br'),
-        'mode' => env('PLATE_RECOGNIZER_MODE', 'cover'), // cover (tarja limpa) ou blur (desfoque)
+        'mode' => env('PLATE_RECOGNIZER_MODE', 'cover'),
+    ],
+
+    'leads' => [
+        'distribution_mode' => env('LEAD_DISTRIBUTION_MODE', 'round_robin'),
+    ],
+
+    'whatsapp_webhook' => [
+        'url' => env('WHATSAPP_WEBHOOK_URL'),
+        'token' => env('WHATSAPP_WEBHOOK_TOKEN'),
+        'provider' => env('WHATSAPP_WEBHOOK_PROVIDER', 'generic'), // generic | evolution | zapi
     ],
 ];

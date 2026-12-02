@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Observers;
 
 use App\Filament\Resources\LeadResource;
+use App\Jobs\SendLeadWhatsappWebhookJob;
 use App\Mail\NewLeadAlertMail;
 use App\Models\Lead;
 use App\Models\User;
+use App\Services\Leads\LeadDistributionService;
 use App\Support\StoreContact;
 use Filament\Notifications\Actions\Action;
 use Filament\Notifications\Notification;
@@ -15,6 +17,19 @@ use Illuminate\Support\Facades\Mail;
 
 class LeadObserver
 {
+    public function creating(Lead $lead): void
+    {
+        if (array_key_exists('assigned_to', $lead->getAttributes())) {
+            return;
+        }
+
+        $nextSeller = app(LeadDistributionService::class)->resolveNextAssignee();
+
+        if ($nextSeller !== null) {
+            $lead->assigned_to = $nextSeller->id;
+        }
+    }
+
     public function created(Lead $lead): void
     {
         $recipients = User::query()
@@ -24,6 +39,10 @@ class LeadObserver
         if ($recipients->isNotEmpty()) {
             $vehicleTitle = $this->formatVehicleTitle($lead);
             $details = ["Cliente: {$lead->name} ({$lead->phone})", "Interesse: {$vehicleTitle}"];
+
+            if ($lead->assignedUser !== null) {
+                $details[] = "Consultor (Rodízio): {$lead->assignedUser->name}";
+            }
 
             if ($lead->wants_financing) {
                 $details[] = 'Solicitou simulação de financiamento';
@@ -50,11 +69,11 @@ class LeadObserver
         $alertEmail = (string) (config('store.notification_email') ?? config('services.store_alerts.notification_email') ?? '');
 
         if ($alertEmail !== '' && filter_var($alertEmail, FILTER_VALIDATE_EMAIL)) {
-            Mail::to($alertEmail)->queue(new NewLeadAlertMail($lead));
+            Mail::to($alertEmail)->queue(new NewLeadAlertMail($lead, $lead->assignedUser));
         }
 
         if ($lead->assigned_to !== null) {
-            $this->notifyAssignedUser($lead);
+            $this->notifyAssignedUser($lead, $alertEmail, skipDatabaseNotification: true);
         }
     }
 
@@ -64,16 +83,27 @@ class LeadObserver
             return;
         }
 
-        $this->notifyAssignedUser($lead);
+        $alertEmail = (string) (config('store.notification_email') ?? config('services.store_alerts.notification_email') ?? '');
+        $this->notifyAssignedUser($lead, $alertEmail, skipDatabaseNotification: false);
     }
 
-    private function notifyAssignedUser(Lead $lead): void
+    private function notifyAssignedUser(Lead $lead, string $storeAlertEmail = '', bool $skipDatabaseNotification = false): void
     {
         /** @var User|null $assignee */
         $assignee = $lead->assignedUser()->first();
 
         if ($assignee === null || ! $assignee->is_active) {
             return;
+        }
+
+        if (filled($assignee->email)
+            && filter_var($assignee->email, FILTER_VALIDATE_EMAIL)
+            && strcasecmp($assignee->email, $storeAlertEmail) !== 0) {
+            Mail::to($assignee->email)->queue(new NewLeadAlertMail($lead, $assignee));
+        }
+
+        if (filled(config('services.whatsapp_webhook.url'))) {
+            SendLeadWhatsappWebhookJob::dispatch($lead, $assignee);
         }
 
         $whatsappUrl = StoreContact::leadAssignmentWhatsappUrl($lead, $assignee);
@@ -104,7 +134,7 @@ class LeadObserver
             }
         }
 
-        if (auth()->id() === $assignee->id) {
+        if ($skipDatabaseNotification || auth()->id() === $assignee->id) {
             return;
         }
 

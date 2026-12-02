@@ -6,6 +6,7 @@ namespace App\Mail;
 
 use App\Filament\Resources\LeadResource;
 use App\Models\Lead;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -24,6 +25,7 @@ class NewLeadAlertMail extends Mailable implements ShouldQueue
 
     public function __construct(
         public readonly Lead $lead,
+        public readonly ?User $assignee = null,
     ) {
         $this->afterCommit();
     }
@@ -34,8 +36,12 @@ class NewLeadAlertMail extends Mailable implements ShouldQueue
             ? "{$this->lead->vehicle->brand} {$this->lead->vehicle->model}"
             : 'Contato Geral';
 
+        $prefix = $this->assignee !== null
+            ? "Atendimento atribuído ({$this->assignee->name})"
+            : 'Nova proposta na vitrine';
+
         return new Envelope(
-            subject: "Nova proposta na vitrine: {$vehicleLabel} - {$this->lead->name}",
+            subject: "{$prefix}: {$vehicleLabel} - {$this->lead->name}",
         );
     }
 
@@ -45,6 +51,7 @@ class NewLeadAlertMail extends Mailable implements ShouldQueue
             markdown: 'emails.leads.new-lead-alert',
             with: [
                 'lead' => $this->lead,
+                'assignee' => $this->assignee ?? $this->lead->assignedUser,
                 'vehicle' => $this->lead->vehicle,
                 'adminUrl' => LeadResource::getUrl('edit', ['record' => $this->lead]),
                 'whatsappUrl' => $this->lead->whatsapp_url,
