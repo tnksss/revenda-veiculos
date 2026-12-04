@@ -170,4 +170,5 @@
         </div>
     @endif
 </section>
+<x-store-location-section />
 @endsection

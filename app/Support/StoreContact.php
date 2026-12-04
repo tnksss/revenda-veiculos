@@ -6,13 +6,21 @@ namespace App\Support;
 
 use App\Filament\Resources\LeadResource;
 use App\Models\Lead;
+use App\Models\StoreSetting;
 use App\Models\User;
 
 class StoreContact
 {
+    public static function settings(): StoreSetting
+    {
+        return StoreSetting::current();
+    }
+
     public static function whatsappUrl(?string $message = null): string
     {
-        return self::whatsappUrlTo((string) config('store.whatsapp'), $message);
+        $whatsapp = self::settings()->whatsapp ?: (string) config('store.whatsapp');
+
+        return self::whatsappUrlTo($whatsapp, $message);
     }
 
     public static function whatsappUrlTo(?string $rawPhone, ?string $message = null): string
@@ -40,12 +48,13 @@ class StoreContact
             return null;
         }
 
+        $storeName = self::settings()->name ?: 'Tobias Veículos';
         $vehicleTitle = $lead->vehicle !== null
             ? "{$lead->vehicle->brand} {$lead->vehicle->model} ({$lead->vehicle->year_model})"
             : 'Contato Geral';
 
         $lines = [
-            "Olá, *{$assignee->name}*! Você foi definido como responsável por um lead na *Tobias Veículos*:",
+            "Olá, *{$assignee->name}*! Você foi definido como responsável por um lead na *{$storeName}*:",
             '',
             "• *Cliente:* {$lead->name}",
             "• *Telefone/WhatsApp:* {$lead->phone}",
