@@ -34,6 +34,14 @@ class StoreSetting extends Model
 
     protected static function booted(): void
     {
+        static::saving(function (self $setting): void {
+            if (is_string($setting->maps_embed_url) && str_contains($setting->maps_embed_url, '<iframe')) {
+                if (preg_match('/src=["\']([^"\']+)["\']/', $setting->maps_embed_url, $matches)) {
+                    $setting->maps_embed_url = $matches[1];
+                }
+            }
+        });
+
         static::saved(fn () => Cache::forget(self::CACHE_KEY));
         static::deleted(fn () => Cache::forget(self::CACHE_KEY));
     }
@@ -113,5 +121,59 @@ class StoreSetting extends Model
         }
 
         return 'https://waze.com/ul?q='.rawurlencode($query).'&navigate=yes';
+    }
+
+    public function resolvedMapsEmbedUrl(): ?string
+    {
+        $raw = trim((string) $this->maps_embed_url);
+
+        if ($raw !== '') {
+            if (str_contains($raw, '<iframe') && preg_match('/src=["\']([^"\']+)["\']/', $raw, $matches)) {
+                $raw = $matches[1];
+            }
+
+            if (str_contains($raw, '/maps/embed') || str_contains($raw, 'output=embed')) {
+                return $raw;
+            }
+        }
+
+        $query = $this->fullAddress();
+        if ($query === '') {
+            return null;
+        }
+
+        return 'https://maps.google.com/maps?q='.rawurlencode(($this->name ? $this->name.', ' : '').$query).'&t=&z=16&ie=UTF8&iwloc=&output=embed';
+    }
+
+    public function resolvedInstagramUrl(): ?string
+    {
+        $raw = trim((string) $this->instagram_url);
+        if ($raw === '') {
+            return null;
+        }
+
+        if (str_starts_with($raw, '@')) {
+            return 'https://instagram.com/'.ltrim($raw, '@');
+        }
+
+        if (! str_starts_with($raw, 'http://') && ! str_starts_with($raw, 'https://')) {
+            return 'https://'.$raw;
+        }
+
+        return $raw;
+    }
+
+    public function resolvedFacebookUrl(): ?string
+    {
+        $raw = trim((string) $this->facebook_url);
+        if ($raw === '') {
+            return null;
+        }
+
+        if (! str_starts_with($raw, 'http://') && ! str_starts_with($raw, 'https://')) {
+            return 'https://'.$raw;
+        }
+
+        return $raw;
     }
 }

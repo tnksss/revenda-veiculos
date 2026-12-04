@@ -55,13 +55,13 @@
                 <p class="mt-3 text-slate-400 leading-relaxed">
                     {{ $store->tagline ?: 'Seminovos selecionados com procedência, perícia cautelar e transparência em cada negociação.' }}
                 </p>
-                @if($store->instagram_url || $store->facebook_url)
+                @if($store->resolvedInstagramUrl() || $store->resolvedFacebookUrl())
                     <div class="mt-4 flex items-center gap-3 text-xs">
-                        @if($store->instagram_url)
-                            <a href="{{ $store->instagram_url }}" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-amber-400 transition underline">Instagram</a>
+                        @if($store->resolvedInstagramUrl())
+                            <a href="{{ $store->resolvedInstagramUrl() }}" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-amber-400 transition underline">Instagram</a>
                         @endif
-                        @if($store->facebook_url)
-                            <a href="{{ $store->facebook_url }}" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-amber-400 transition underline">Facebook</a>
+                        @if($store->resolvedFacebookUrl())
+                            <a href="{{ $store->resolvedFacebookUrl() }}" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-amber-400 transition underline">Facebook</a>
                         @endif
                     </div>
                 @endif
