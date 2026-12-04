@@ -46,19 +46,24 @@ class StoreSetting extends Model
         static::deleted(fn () => Cache::forget(self::CACHE_KEY));
     }
 
+    private static ?self $resolved = null;
+
     public static function current(): self
     {
-        try {
-            if (! Schema::hasTable('store_settings')) {
-                return self::fromDefaults();
-            }
-
-            return Cache::rememberForever(self::CACHE_KEY, function (): self {
-                return self::query()->first() ?? self::fromDefaults();
-            });
-        } catch (\Throwable) {
-            return self::fromDefaults();
+        if (self::$resolved !== null) {
+            return self::$resolved;
         }
+
+        try {
+            $record = self::query()->first();
+            if ($record instanceof self) {
+                return self::$resolved = $record;
+            }
+        } catch (\Throwable) {
+            // Fallback para defaults apenas se a tabela ainda nao existir
+        }
+
+        return self::fromDefaults();
     }
 
     public static function fromDefaults(): self
