@@ -8,6 +8,7 @@ use App\Filament\Resources\LeadResource;
 use App\Models\Lead;
 use App\Models\StoreSetting;
 use App\Models\User;
+use App\Models\Vehicle;
 
 class StoreContact
 {
@@ -21,6 +22,21 @@ class StoreContact
         $whatsapp = self::settings()->whatsapp ?: (string) config('store.whatsapp');
 
         return self::whatsappUrlTo($whatsapp, $message);
+    }
+
+    public static function vehicleWhatsappUrl(Vehicle $vehicle, ?string $message = null): string
+    {
+        if (
+            $vehicle->isConsigned()
+            && $vehicle->consignment_lead_routing === 'direct'
+            && $vehicle->consignmentSeller !== null
+            && $vehicle->consignmentSeller->is_active
+            && filled($vehicle->consignmentSeller->phone)
+        ) {
+            return self::whatsappUrlTo($vehicle->consignmentSeller->phone, $message);
+        }
+
+        return self::whatsappUrl($message);
     }
 
     public static function whatsappUrlTo(?string $rawPhone, ?string $message = null): string

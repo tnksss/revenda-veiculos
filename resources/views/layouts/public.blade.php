@@ -14,6 +14,28 @@
 
     @yield('meta')
     @stack('structured-data')
+    @php
+        $autoDealerSchema = array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'AutoDealer',
+            'name' => $storeName,
+            'url' => route('catalog.index'),
+            'telephone' => $store->phone ?: $store->whatsapp,
+            'email' => $store->email,
+            'address' => $store->fullAddress() ? [
+                '@type' => 'PostalAddress',
+                'streetAddress' => trim(($store->address ?? '') . ($store->neighborhood ? ' - ' . $store->neighborhood : '')),
+                'addressLocality' => 'Guarapuava',
+                'addressRegion' => 'PR',
+                'addressCountry' => 'BR',
+            ] : null,
+            'sameAs' => array_values(array_filter([
+                $store->resolvedInstagramUrl(),
+                $store->resolvedFacebookUrl(),
+            ])),
+        ]);
+    @endphp
+    <script type="application/ld+json">{!! json_encode($autoDealerSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>

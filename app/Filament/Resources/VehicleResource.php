@@ -377,6 +377,32 @@ class VehicleResource extends Resource
                                     ->columns(2)
                                     ->visible(fn (Forms\Get $get): bool => $get('acquisition_type') === VehicleAcquisitionType::Consigned->value)
                                     ->schema([
+                                        Forms\Components\Select::make('consignment_lead_routing')
+                                            ->label('Direcionamento de Leads (Consignado)')
+                                            ->options([
+                                                'queue' => 'Seguir fila normal da loja (Round-Robin)',
+                                                'direct' => 'Direcionar diretamente para um vendedor específico',
+                                            ])
+                                            ->default('queue')
+                                            ->required(fn (Forms\Get $get): bool => $get('acquisition_type') === VehicleAcquisitionType::Consigned->value)
+                                            ->native(false)
+                                            ->live(),
+
+                                        Forms\Components\Select::make('consignment_seller_id')
+                                            ->label('Vendedor Responsável pelo Consignado')
+                                            ->options(fn (): array => User::query()
+                                                ->where('is_active', true)
+                                                ->orderBy('name')
+                                                ->pluck('name', 'id')
+                                                ->all())
+                                            ->searchable()
+                                            ->preload()
+                                            ->required(fn (Forms\Get $get): bool => $get('acquisition_type') === VehicleAcquisitionType::Consigned->value
+                                                && $get('consignment_lead_routing') === 'direct')
+                                            ->visible(fn (Forms\Get $get): bool => $get('acquisition_type') === VehicleAcquisitionType::Consigned->value
+                                                && $get('consignment_lead_routing') === 'direct')
+                                            ->helperText('Todos os leads e o botão de WhatsApp deste veículo irão direto para este vendedor.'),
+
                                         Forms\Components\Select::make('consignment_location')
                                             ->label('Localização Física do Veículo')
                                             ->options(ConsignmentLocation::class)

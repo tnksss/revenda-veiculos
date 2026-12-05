@@ -53,6 +53,10 @@ class Vehicle extends Model implements HasMedia
         'fuel_type',
         'status',
         'acquisition_type',
+        'consignment_lead_routing',
+        'consignment_seller_id',
+        'consignment_lead_routing',
+        'consignment_seller_id',
         'consignment_location',
         'consignor_name',
         'consignor_document',
@@ -217,6 +221,11 @@ class Vehicle extends Model implements HasMedia
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function consignmentSeller(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'consignment_seller_id');
     }
 
     public function logs(): HasMany

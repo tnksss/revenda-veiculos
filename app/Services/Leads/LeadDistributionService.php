@@ -7,6 +7,8 @@ namespace App\Services\Leads;
 use App\Enums\UserRole;
 use App\Models\Lead;
 use App\Models\User;
+use App\Models\Vehicle;
+use Illuminate\Database\Eloquent\Collection;
 
 class LeadDistributionService
 {
@@ -15,33 +17,65 @@ class LeadDistributionService
         return config('services.leads.distribution_mode', 'round_robin') === 'round_robin';
     }
 
-    public function resolveNextAssignee(): ?User
+    /**
+     * @return Collection<int, User>
+     */
+    public function eligibleSellers(): Collection
     {
+        return User::query()
+            ->where('role', UserRole::Seller)
+            ->where('is_active', true)
+            ->where('receives_leads', true)
+            ->orderBy('id')
+            ->get();
+    }
+
+    public function resolveNextAssignee(?Vehicle $vehicle = null): ?User
+    {
+        if (
+            $vehicle !== null
+            && $vehicle->isConsigned()
+            && $vehicle->consignment_lead_routing === 'direct'
+            && $vehicle->consignment_seller_id !== null
+        ) {
+            $directSeller = User::query()
+                ->whereKey($vehicle->consignment_seller_id)
+                ->where('is_active', true)
+                ->first();
+
+            if ($directSeller !== null) {
+                return $directSeller;
+            }
+        }
+
         if (! $this->isRoundRobinEnabled()) {
             return null;
         }
 
-        $activeSellers = User::query()
-            ->where('role', UserRole::Seller)
-            ->where('is_active', true)
-            ->orderBy('id')
-            ->get();
+        $activeSellers = $this->eligibleSellers();
 
         if ($activeSellers->isEmpty()) {
             return null;
         }
 
-        $lastAssignedSellerId = Lead::query()
+        $lastQueueSellerId = Lead::query()
             ->whereNotNull('assigned_to')
             ->whereIn('assigned_to', $activeSellers->pluck('id'))
+            ->where(function ($query): void {
+                $query->whereNull('vehicle_id')
+                    ->orWhereHas('vehicle', function ($vehQuery): void {
+                        $vehQuery->where('consignment_lead_routing', '!=', 'direct')
+                            ->orWhereNull('consignment_lead_routing');
+                    });
+            })
             ->latest('id')
             ->value('assigned_to');
 
-        if ($lastAssignedSellerId === null) {
+        if ($lastQueueSellerId === null) {
             return $activeSellers->first();
         }
 
-        $currentIndex = $activeSellers->search(fn (User $seller): bool => $seller->id === (int) $lastAssignedSellerId);
+        $currentIndex = $activeSellers->search(fn (User $seller): bool => $seller->id === (int) $lastQueueSellerId);
 
         if ($currentIndex === false || $currentIndex + 1 >= $activeSellers->count()) {
             return $activeSellers->first();

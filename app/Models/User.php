@@ -37,6 +37,7 @@ class User extends Authenticatable implements FilamentUser
         'password',
         'role',
         'is_active',
+        'receives_leads',
     ];
 
     protected $hidden = [
@@ -51,6 +52,7 @@ class User extends Authenticatable implements FilamentUser
             'password' => 'hashed',
             'role' => UserRole::class,
             'is_active' => 'boolean',
+            'receives_leads' => 'boolean',
         ];
     }
 

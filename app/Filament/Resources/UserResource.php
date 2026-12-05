@@ -71,6 +71,13 @@ class UserResource extends Resource
                             ->required(fn (string $operation): bool => $operation === 'create')
                             ->helperText('Na edição, deixe em branco para manter a senha atual.'),
 
+                        Forms\Components\Toggle::make('receives_leads')
+                            ->label('Participa da Fila de Leads (Rodízio)')
+                            ->default(true)
+                            ->visible(fn (Forms\Get $get): bool => ($get('role')?->value ?? $get('role')) === UserRole::Seller->value)
+                            ->helperText('Desmarque para pausar temporariamente o recebimento de novos leads (férias/folga).')
+                            ->columnSpanFull(),
+
                         Forms\Components\Toggle::make('is_active')
                             ->label('Usuário Ativo')
                             ->default(true)
@@ -110,6 +117,28 @@ class UserResource extends Resource
                     ->label('Ativo')
                     ->boolean()
                     ->sortable(),
+
+                Tables\Columns\ToggleColumn::make('receives_leads')
+                    ->label('Na Fila de Leads')
+                    ->disabled(fn (User $record): bool => $record->role !== UserRole::Seller || ! $record->is_active),
+
+                Tables\Columns\TextColumn::make('queue_status')
+                    ->label('Status Rodízio')
+                    ->state(function (User $record): string {
+                        if ($record->role !== UserRole::Seller || ! $record->is_active || ! $record->receives_leads) {
+                            return 'Fora da fila';
+                        }
+
+                        $next = app(\App\Services\Leads\LeadDistributionService::class)->resolveNextAssignee();
+
+                        return $next?->id === $record->id ? 'Próximo da fila' : 'Na fila';
+                    })
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'Próximo da fila' => 'success',
+                        'Na fila' => 'info',
+                        default => 'gray',
+                    }),
 
                 Tables\Columns\TextColumn::make('assigned_leads_count')
                     ->label('Leads Atribuídos')

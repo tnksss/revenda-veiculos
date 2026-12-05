@@ -23,7 +23,8 @@ class LeadObserver
             return;
         }
 
-        $nextSeller = app(LeadDistributionService::class)->resolveNextAssignee();
+        $vehicle = $lead->vehicle_id !== null ? \App\Models\Vehicle::query()->find($lead->vehicle_id) : null;
+        $nextSeller = app(LeadDistributionService::class)->resolveNextAssignee($vehicle);
 
         if ($nextSeller !== null) {
             $lead->assigned_to = $nextSeller->id;
