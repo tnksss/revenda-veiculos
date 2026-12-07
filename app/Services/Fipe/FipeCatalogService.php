@@ -46,6 +46,72 @@ class FipeCatalogService
     /**
      * @return array<string, string> [code => name]
      */
+    /**
+     * @return array<string, string> [code => name]
+     */
+    public function getYearsByBrand(string $brandCode, string $vehicleType = 'cars'): array
+    {
+        if ($brandCode === '') {
+            return [];
+        }
+
+        return Cache::remember("fipe:{$vehicleType}:brand:{$brandCode}:years", now()->addDay(), function () use ($brandCode, $vehicleType): array {
+            try {
+                $response = Http::timeout(6)
+                    ->acceptJson()
+                    ->get(self::BASE_URL . "/{$vehicleType}/brands/{$brandCode}/years");
+
+                if (! $response->successful()) {
+                    return [];
+                }
+
+                $years = [];
+                foreach ($response->json() as $item) {
+                    if (isset($item['code'], $item['name'])) {
+                        $years[(string) $item['code']] = (string) $item['name'];
+                    }
+                }
+
+                return $years;
+            } catch (Throwable) {
+                return [];
+            }
+        });
+    }
+
+    /**
+     * @return array<string, string> [code => name]
+     */
+    public function getModelsByBrandAndYear(string $brandCode, string $yearCode, string $vehicleType = 'cars'): array
+    {
+        if ($brandCode === '' || $yearCode === '') {
+            return [];
+        }
+
+        return Cache::remember("fipe:{$vehicleType}:brand:{$brandCode}:year:{$yearCode}:models", now()->addDay(), function () use ($brandCode, $yearCode, $vehicleType): array {
+            try {
+                $response = Http::timeout(6)
+                    ->acceptJson()
+                    ->get(self::BASE_URL . "/{$vehicleType}/brands/{$brandCode}/years/{$yearCode}/models");
+
+                if (! $response->successful()) {
+                    return [];
+                }
+
+                $models = [];
+                foreach ($response->json() as $item) {
+                    if (isset($item['code'], $item['name'])) {
+                        $models[(string) $item['code']] = (string) $item['name'];
+                    }
+                }
+
+                return $models;
+            } catch (Throwable) {
+                return [];
+            }
+        });
+    }
+
     public function getModels(string $brandCode, string$vehicleType = 'cars'): array
     {
         if ($brandCode === '') {
