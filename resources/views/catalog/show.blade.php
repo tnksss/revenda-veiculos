@@ -240,6 +240,8 @@
                     </a>
                 </div>
 
+                @include('catalog.partials.financing-simulator')
+
                 @include('catalog.partials.lead-form')
             </div>
         </div>
