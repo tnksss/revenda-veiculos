@@ -9,7 +9,9 @@ use App\Enums\TransmissionType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Public\VehicleFilterRequest;
 use App\Models\Vehicle;
+use App\Services\AnalyticsTracker;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class VehicleCatalogController extends Controller
@@ -64,13 +66,20 @@ class VehicleCatalogController extends Controller
         ]);
     }
 
-    public function show(string $slug): View
+    public function show(Request $request, string $slug, AnalyticsTracker $tracker): View
     {
         $vehicle = Vehicle::query()
             ->publiclyVisible()
             ->with(['media'])
             ->where('slug', $slug)
             ->firstOrFail();
+
+        $sessionKey = "viewed_vehicle_{$vehicle->id}";
+        if (! auth()->check() && ! $request->session()->has($sessionKey)) {
+            if ($tracker->track($request, 'vehicle_view', $vehicle->id)) {
+                $request->session()->put($sessionKey, true);
+            }
+        }
 
         $relatedVehicles = Vehicle::query()
             ->publiclyVisible()
