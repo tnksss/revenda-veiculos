@@ -1,6 +1,7 @@
 @extends('layouts.public')
 
-@section('title', 'Estoque de Veículos • TOBIAS VEÍCULOS')
+@section('title', 'Tobias Veículos | Seminovos e Usados em Guarapuava - PR')
+@section('description', 'Compre seu carro seminovo ou usado na Tobias Veículos em Guarapuava-PR. Estoque revisado com laudo cautelar aprovado, financiamento facilitado e avaliação do seu usado.')
 
 @section('content')
 <section class="bg-slate-900 text-white py-10 border-b border-slate-800">

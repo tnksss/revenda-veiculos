@@ -45,3 +45,14 @@ it('serves dynamic sitemap.xml listing only publicly visible vehicles and invali
         ->assertOk()
         ->assertSee(route('catalog.show', ['slug' => $newCar->slug]));
 });
+
+it('renders google search seo metadata and structured data on home page', function () {
+    $this->get(route('catalog.index'))
+        ->assertOk()
+        ->assertSee('Tobias Veículos | Seminovos e Usados em Guarapuava - PR', false)
+        ->assertSee('favicon-48x48.png', false)
+        ->assertSee('favicon.png', false)
+        ->assertSee('"@type":"WebSite"', false)
+        ->assertSee('"@type":"AutoDealer"', false)
+        ->assertSee('Guarapuava', false);
+});

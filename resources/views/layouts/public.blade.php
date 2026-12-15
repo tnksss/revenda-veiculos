@@ -1,44 +1,87 @@
 @php
     $store = \App\Models\StoreSetting::current();
-    $storeName = $store->name ?: 'TOBIAS VEÍCULOS';
+    $storeName = $store->name ?: 'Tobias Veículos';
     $nameParts = explode(' ', trim($storeName), 2);
+    $pageTitle = trim($__env->yieldContent('title')) ?: ($storeName . ' | Seminovos e Usados em Guarapuava - PR');
+    $pageDescription = trim($__env->yieldContent('description')) ?: ('Compre seu carro seminovo ou usado na ' . $storeName . ' em Guarapuava-PR. Estoque revisado com laudo cautelar aprovado, financiamento facilitado e avaliação do seu usado.');
+    $ogImage = trim($__env->yieldContent('og_image')) ?: asset('og-cover.png');
 @endphp
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', $storeName.' • Seminovos Selecionados')</title>
-    <meta name="description" content="@yield('description', 'Seminovos selecionados, periciados e com procedência garantida na '.$storeName.'.')">
+    <title>{{ $pageTitle }}</title>
+    <meta name="description" content="{{ $pageDescription }}">
+    <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="{{ url()->current() }}">
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-    <link rel="icon" type="image/png" sizes="512x512" href="{{ asset('favicon.png') }}">
+
+    {{-- Favicons otimizados para Google Search, navegadores e iOS --}}
+    <link rel="icon" type="image/png" sizes="48x48" href="{{ asset('favicon-48x48.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('favicon.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon-48x48.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
     <meta name="theme-color" content="#0f172a">
+
+    {{-- Open Graph & WhatsApp Preview --}}
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:site_name" content="{{ $storeName }}">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $pageDescription }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ $ogImage }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:description" content="{{ $pageDescription }}">
+    <meta name="twitter:image" content="{{ $ogImage }}">
 
     @yield('meta')
     @stack('structured-data')
     @php
+        $webSiteSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'WebSite',
+            'name' => $storeName,
+            'alternateName' => ['TOBIAS VEÍCULOS', 'Tobias Veículos Guarapuava'],
+            'url' => url('/'),
+            'potentialAction' => [
+                '@type' => 'SearchAction',
+                'target' => route('catalog.index') . '?q={search_term_string}',
+                'query-input' => 'required name=search_term_string',
+            ],
+        ];
+
         $autoDealerSchema = array_filter([
             '@context' => 'https://schema.org',
             '@type' => 'AutoDealer',
             'name' => $storeName,
-            'url' => route('catalog.index'),
+            'url' => url('/'),
+            'logo' => asset('favicon.png'),
+            'image' => asset('og-cover.png'),
             'telephone' => $store->phone ?: $store->whatsapp,
             'email' => $store->email,
-            'address' => $store->fullAddress() ? [
+            'priceRange' => '$$',
+            'address' => [
                 '@type' => 'PostalAddress',
-                'streetAddress' => trim(($store->address ?? '') . ($store->neighborhood ? ' - ' . $store->neighborhood : '')),
+                'streetAddress' => trim(($store->address ?? '') . ($store->neighborhood ? ' - ' . $store->neighborhood : '')) ?: 'Guarapuava',
                 'addressLocality' => 'Guarapuava',
                 'addressRegion' => 'PR',
                 'addressCountry' => 'BR',
-            ] : null,
+            ],
+            'areaServed' => [
+                '@type' => 'City',
+                'name' => 'Guarapuava',
+            ],
             'sameAs' => array_values(array_filter([
                 $store->resolvedInstagramUrl(),
                 $store->resolvedFacebookUrl(),
             ])),
         ]);
     @endphp
+    <script type="application/ld+json">{!! json_encode($webSiteSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
     <script type="application/ld+json">{!! json_encode($autoDealerSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
 
     <script src="https://cdn.tailwindcss.com"></script>
