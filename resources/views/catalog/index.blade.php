@@ -157,8 +157,7 @@
             @foreach($vehicles as $vehicle)
                 @php
                     $price = (float) $vehicle->price;
-                    $estimatedInstallment = $price > 0 ? (($price * 0.80) / 48) * 1.38 : 0;
-                @endphp
+                    @endphp
                 <article class="group bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs hover:shadow-xl hover:border-blue-200 transition-all duration-200 flex flex-col">
                     <a href="{{ route('catalog.show', $vehicle->slug) }}" class="relative block aspect-[16/10] bg-slate-100 overflow-hidden">
                         @if($vehicle->cover_url)
@@ -227,11 +226,10 @@
                                 <span class="text-xl font-extrabold text-slate-900">
                                     R$ {{ number_format($price, 2, ',', '.') }}
                                 </span>
-                                @if($estimatedInstallment > 0)
-                                    <span class="block text-[11px] text-slate-500 mt-0.5">
-                                        ou aprox. <strong class="text-[#0033B3]">48x R$ {{ number_format($estimatedInstallment, 0, ',', '.') }}</strong>
-                                    </span>
-                                @endif
+                                <a href="{{ route('catalog.show', $vehicle->slug) }}#simulador"
+                                   class="inline-block text-[11px] font-semibold text-[#0033B3] hover:text-orange-500 mt-0.5 transition">
+                                    Simular financiamento →
+                                </a>
                             </div>
 
                             <a href="{{ route('catalog.show', $vehicle->slug) }}"
