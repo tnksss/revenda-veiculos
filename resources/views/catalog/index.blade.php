@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Tobias Veículos | Seminovos e Usados em Guarapuava - PR')
-@section('description', 'Compre seu carro seminovo ou usado na Tobias Veículos em Guarapuava-PR. Estoque revisado com laudo cautelar aprovado, financiamento facilitado e avaliação do seu usado.')
+@section('description', 'Compre seu carro seminovo ou usado na Tobias Veículos em Guarapuava-PR. Estoque selecionado com procedência verificada, financiamento facilitado e avaliação do seu usado.')
 
 @section('content')
 @php
@@ -25,13 +25,13 @@
                     Encontre seu próximo <span class="text-[#0033B3]">veículo</span>
                 </h1>
                 <p class="text-slate-600 mt-2.5 text-base sm:text-lg max-w-2xl">
-                    Seminovos selecionados, revisados e com laudo cautelar aprovado para você fechar negócio com agilidade e confiança.
+                    Seminovos selecionados com procedência e transparência para você fechar negócio com agilidade e confiança.
                 </p>
             </div>
 
             <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-600">
                 <span class="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-2 rounded-xl shadow-xs">
-                    <span class="text-emerald-600 font-bold">✓</span> Laudo Cautelar Aprovado
+                    <span class="text-emerald-600 font-bold">✓</span> Procedência Verificada
                 </span>
                 <span class="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-2 rounded-xl shadow-xs">
                     <span class="text-orange-500 font-bold">✓</span> Financiamento Facilitado

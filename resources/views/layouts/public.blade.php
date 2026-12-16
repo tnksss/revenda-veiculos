@@ -3,7 +3,7 @@
     $storeName = $store->name ?: 'Tobias Veículos';
     $nameParts = explode(' ', trim($storeName), 2);
     $pageTitle = trim($__env->yieldContent('title')) ?: ($storeName . ' | Seminovos e Usados em Guarapuava - PR');
-    $pageDescription = trim($__env->yieldContent('description')) ?: ('Compre seu carro seminovo ou usado na ' . $storeName . ' em Guarapuava-PR. Estoque revisado com laudo cautelar aprovado, financiamento facilitado e avaliação do seu usado.');
+    $pageDescription = trim($__env->yieldContent('description')) ?: ('Compre seu carro seminovo ou usado na ' . $storeName . ' em Guarapuava-PR. Estoque selecionado com procedência verificada, financiamento facilitado e avaliação do seu usado.');
     $ogImage = trim($__env->yieldContent('og_image')) ?: asset('og-cover.png');
     $logoAsset = null;
     foreach (['images/logo-tobias.png', 'images/logo-tobias.jpg', 'images/logo-tobias.webp', 'images/logo.png', 'logo-tobias.png', 'logo.png'] as $candidate) {
@@ -167,7 +167,7 @@
                     </div>
                 @endif
                 <p class="mt-3 text-slate-500 leading-relaxed">
-                    {{ $store->tagline ?: 'Seminovos selecionados com procedência, perícia cautelar e transparência em cada negociação.' }}
+                    {{ $store->tagline ?: 'Seminovos selecionados com procedência, transparência e agilidade em cada negociação.' }}
                 </p>
                 @if($store->resolvedInstagramUrl() || $store->resolvedFacebookUrl())
                     <div class="mt-4 flex items-center gap-4 text-xs font-semibold">
