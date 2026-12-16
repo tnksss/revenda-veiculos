@@ -23,10 +23,16 @@
 
 @push('structured-data')
     @php
+        $vehicleDescription = trim((string) ($vehicle->description ?? '')) ?: "{$vehicle->brand} {$vehicle->model} {$vehicle->year_manufacture}/{$vehicle->year_model}, câmbio {$vehicle->transmission->getLabel()}, {$vehicle->fuel_type->getLabel()}, disponível na Tobias Veículos em Guarapuava-PR com laudo cautelar aprovado.";
+        $vehicleImages = $galleryMedia->map(fn ($media): string => $media->getUrl('large'))->values()->all();
+        if (empty($vehicleImages)) {
+            $vehicleImages = [asset('og-cover.png')];
+        }
         $schemaData = array_filter([
             '@context' => 'https://schema.org',
             '@type' => 'Vehicle',
             'name' => "{$vehicle->brand} {$vehicle->model} {$vehicle->year_model}",
+            'description' => $vehicleDescription,
             'brand' => ['@type' => 'Brand', 'name' => $vehicle->brand],
             'model' => $vehicle->model,
             'vehicleModelDate' => (string) $vehicle->year_model,
@@ -39,15 +45,51 @@
                 'value' => $vehicle->mileage,
                 'unitCode' => 'KMT',
             ],
-            'image' => $galleryMedia->map(fn ($media): string => $media->getUrl('large'))->values()->all(),
+            'image' => $vehicleImages,
             'offers' => [
                 '@type' => 'Offer',
                 'priceCurrency' => 'BRL',
                 'price' => number_format((float) $vehicle->price, 2, '.', ''),
+                'itemCondition' => 'https://schema.org/UsedCondition',
                 'availability' => $vehicle->status === \App\Enums\VehicleStatus::Available
                     ? 'https://schema.org/InStock'
                     : 'https://schema.org/LimitedAvailability',
                 'url' => route('catalog.show', $vehicle->slug),
+                'shippingDetails' => [
+                    '@type' => 'OfferShippingDetails',
+                    'shippingRate' => [
+                        '@type' => 'MonetaryAmount',
+                        'value' => '0.00',
+                        'currency' => 'BRL',
+                    ],
+                    'shippingDestination' => [
+                        '@type' => 'DefinedRegion',
+                        'addressCountry' => 'BR',
+                    ],
+                    'deliveryTime' => [
+                        '@type' => 'ShippingDeliveryTime',
+                        'handlingTime' => [
+                            '@type' => 'QuantitativeValue',
+                            'minValue' => 0,
+                            'maxValue' => 1,
+                            'unitCode' => 'DAY',
+                        ],
+                        'transitTime' => [
+                            '@type' => 'QuantitativeValue',
+                            'minValue' => 0,
+                            'maxValue' => 1,
+                            'unitCode' => 'DAY',
+                        ],
+                    ],
+                ],
+                'hasMerchantReturnPolicy' => [
+                    '@type' => 'MerchantReturnPolicy',
+                    'applicableCountry' => 'BR',
+                    'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
+                    'merchantReturnDays' => 7,
+                    'returnMethod' => 'https://schema.org/ReturnInStore',
+                    'returnFees' => 'https://schema.org/FreeReturn',
+                ],
             ],
         ]);
     @endphp

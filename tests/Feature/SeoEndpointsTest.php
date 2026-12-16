@@ -56,3 +56,16 @@ it('renders google search seo metadata and structured data on home page', functi
         ->assertSee('"@type":"AutoDealer"', false)
         ->assertSee('Guarapuava', false);
 });
+
+it('renders merchant listing structured data fields on vehicle detail page', function () {
+    $vehicle = \App\Models\Vehicle::factory()->create([
+        'status' => \App\Enums\VehicleStatus::Available,
+        'description' => null,
+    ]);
+
+    $this->get(route('catalog.show', ['slug' => $vehicle->slug]))
+        ->assertOk()
+        ->assertSee('"description":', false)
+        ->assertSee('"shippingDetails":', false)
+        ->assertSee('"hasMerchantReturnPolicy":', false);
+});
