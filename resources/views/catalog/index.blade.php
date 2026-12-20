@@ -162,7 +162,7 @@
                     <a href="{{ route('catalog.show', $vehicle->slug) }}" class="relative block aspect-[16/10] bg-slate-100 overflow-hidden">
                         @if($vehicle->cover_url)
                             <img src="{{ $vehicle->cover_url }}"
-                                 alt="{{ $vehicle->brand }} {{ $vehicle->model }}"
+                                 alt="{{ $vehicle->brand }} {{ $vehicle->model }} {{ $vehicle->version }} {{ $vehicle->year_model }} à venda na {{ $storeName }} em Guarapuava - PR"
                                  class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                         @else
                             <div class="w-full h-full flex items-center justify-center text-slate-400 text-sm">
