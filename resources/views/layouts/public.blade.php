@@ -24,10 +24,10 @@
     <link rel="canonical" href="{{ url()->current() }}">
 
     {{-- Favicons otimizados para Google Search, navegadores e iOS --}}
-    <link rel="icon" type="image/png" sizes="48x48" href="{{ asset('favicon-48x48.png') }}?v=2">
-    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('favicon.png') }}?v=2">
-    <link rel="shortcut icon" href="{{ asset('favicon-48x48.png') }}?v=2">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}?v=2">
+    <link rel="icon" type="image/png" sizes="48x48" href="{{ asset('favicon-48x48.png') }}?v=3">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('favicon.png') }}?v=3">
+    <link rel="shortcut icon" href="{{ asset('favicon-48x48.png') }}?v=3">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}?v=3">
     <meta name="theme-color" content="#ffffff">
 
     {{-- Open Graph & WhatsApp Preview --}}
