@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Admin\VehiclePrintSheetController;
+use App\Http\Controllers\Public\AboutController;
 use App\Http\Controllers\Public\LeadController;
 use App\Http\Controllers\Public\SeoController;
 use App\Http\Controllers\Public\VehicleCatalogController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\TrackEventController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [VehicleCatalogController::class, 'index'])->name('catalog.index');
+Route::get('/sobre', AboutController::class)->name('pages.about');
 Route::get('/veiculos/{slug}', [VehicleCatalogController::class, 'show'])->name('catalog.show');
 Route::get('/veiculos/{slug}/whatsapp', VehicleWhatsappRedirectController::class)->name('catalog.whatsapp');
 Route::post('/veiculos/{slug}/proposta', [LeadController::class, 'store'])

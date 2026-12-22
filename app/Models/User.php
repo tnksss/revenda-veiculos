@@ -34,6 +34,7 @@ class User extends Authenticatable implements FilamentUser
         'name',
         'email',
         'phone',
+        'photo_path',
         'password',
         'role',
         'is_active',
@@ -75,5 +76,23 @@ class User extends Authenticatable implements FilamentUser
     public function vehicles(): HasMany
     {
         return $this->hasMany(Vehicle::class, 'created_by');
+    }
+
+    public function photoUrl(): ?string
+    {
+        if (! $this->photo_path) {
+            return null;
+        }
+
+        return \Illuminate\Support\Facades\Storage::disk('public')->url($this->photo_path);
+    }
+
+    public function initials(): string
+    {
+        $parts = preg_split('/\s+/', trim($this->name)) ?: [];
+        $first = mb_substr($parts[0] ?? 'T', 0, 1);
+        $last = count($parts) > 1 ? mb_substr((string) end($parts), 0, 1) : '';
+
+        return mb_strtoupper($first . $last);
     }
 }

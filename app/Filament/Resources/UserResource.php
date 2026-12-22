@@ -37,6 +37,17 @@ class UserResource extends Resource
                 Forms\Components\Section::make('Dados de Acesso e Perfil')
                     ->columns(2)
                     ->schema([
+                        Forms\Components\FileUpload::make('photo_path')
+                            ->label('Foto (Opcional)')
+                            ->image()
+                            ->avatar()
+                            ->imageEditor()
+                            ->disk('public')
+                            ->directory('team')
+                            ->maxSize(2048)
+                            ->helperText('Exibida na página Sobre do site. Se não enviada, serão mostradas as iniciais.')
+                            ->columnSpanFull(),
+
                         Forms\Components\TextInput::make('name')
                             ->label('Nome Completo')
                             ->required()
@@ -93,6 +104,11 @@ class UserResource extends Resource
         return $table
             ->defaultSort('name')
             ->columns([
+                Tables\Columns\ImageColumn::make('photo_path')
+                    ->label('Foto')
+                    ->disk('public')
+                    ->circular(),
+
                 Tables\Columns\TextColumn::make('name')
                     ->label('Nome')
                     ->searchable()

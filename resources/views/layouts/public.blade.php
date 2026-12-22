@@ -134,6 +134,7 @@
             <nav class="flex items-center gap-4 sm:gap-7 text-sm font-semibold text-slate-600">
                 <a href="{{ route('catalog.index') }}#estoque" class="hover:text-[#0033B3] transition">Estoque</a>
                 <a href="{{ route('catalog.index') }}#vender-carro" class="hidden md:inline hover:text-[#0033B3] transition">Venda seu Carro</a>
+                <a href="{{ route('pages.about') }}" class="hover:text-[#0033B3] transition">Sobre</a>
                 <a href="{{ route('catalog.index') }}#localizacao" class="hover:text-[#0033B3] transition">Localização</a>
                 <a href="{{ \App\Support\StoreContact::whatsappUrl('Olá! Vim pelo site da '.$storeName.' e gostaria de atendimento.') }}"
                    data-track-event="whatsapp_click"
