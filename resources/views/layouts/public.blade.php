@@ -102,7 +102,7 @@
                 @if($logoAsset)
                     <img src="{{ $logoAsset }}"
                          alt="{{ $storeName }}"
-                         class="h-12 sm:h-14 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]">
+                         class="h-14 sm:h-20 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]">
                 @else
                     <div class="flex items-center gap-2.5">
                         <svg class="h-11 w-14 shrink-0" viewBox="0 0 96 68" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -157,7 +157,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
             <div>
                 @if($logoAsset)
-                    <img src="{{ $logoAsset }}" alt="{{ $storeName }}" class="h-11 w-auto object-contain">
+                    <img src="{{ $logoAsset }}" alt="{{ $storeName }}" class="h-14 w-auto object-contain">
                 @else
                     <div class="inline-flex items-center gap-1.5 font-black italic text-lg tracking-tight uppercase">
                         <span class="text-[#0033B3]">{{ $nameParts[0] }}</span>
