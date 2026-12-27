@@ -103,13 +103,9 @@
                                 <div class="space-y-2 flex-1">
                                     <h3 class="text-4xl font-extrabold leading-tight">{{ $title }}</h3>
                                     <p class="text-2xl kit-sub">{{ $year }} • {{ $mileage }} • {{ $transmission }}</p>
-                                    <div class="inline-block kit-price font-black text-5xl px-8 py-4 rounded-2xl mt-2">
-                                        {{ $price }}
-                                    </div>
                                 </div>
-                                <div class="bg-white p-3 rounded-2xl shrink-0 text-center border border-slate-200">
-                                    <img src="{{ $qrUrl }}" crossorigin="anonymous" alt="QR Code" class="w-32 h-32">
-                                    <div class="text-slate-900 text-xs font-bold mt-1">Ver anúncio</div>
+                                <div class="kit-price font-black text-5xl px-8 py-4 rounded-2xl shrink-0">
+                                    {{ $price }}
                                 </div>
                             </div>
                         </div>
@@ -221,14 +217,9 @@
                             <div class="inline-block kit-price font-black text-6xl px-12 py-5 rounded-3xl">
                                 {{ $price }}
                             </div>
-                            <div class="pt-4 flex items-center justify-center gap-6">
-                                <div class="bg-white p-3 rounded-2xl border border-slate-200">
-                                    <img src="{{ $qrUrl }}" crossorigin="anonymous" alt="QR Code" class="w-36 h-36">
-                                </div>
-                                <div class="text-left">
-                                    <div class="text-3xl font-bold">Aponte a câmera</div>
-                                    <div class="text-2xl kit-accent font-semibold">tobiasveiculos.com.br</div>
-                                </div>
+                            <div class="pt-4 pb-6 flex flex-col items-center justify-center gap-2">
+                                <div class="text-3xl font-bold kit-sub">Mais fotos e simulação no link abaixo</div>
+                                <div class="text-2xl kit-accent font-semibold">tobiasveiculos.com.br</div>
                             </div>
                         </div>
                     </div>
