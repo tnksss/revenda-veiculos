@@ -57,7 +57,7 @@ class AnalyticsPage extends Page
      */
     public function getAnalyticsData(): array
     {
-        return Cache::remember($this->cacheKey(), now()->addMinutes(5), function (): array {
+        $data = Cache::remember($this->cacheKey(), now()->addMinutes(5), function (): array {
             $days = (int) $this->period;
             $since = $days === 1 ? now()->startOfDay() : now()->subDays($days)->startOfDay();
             $prevSince = $days === 1
@@ -211,6 +211,12 @@ class AnalyticsPage extends Page
                 'generatedAt' => now()->format('H:i'),
             ];
         });
+
+        foreach (['topVehicles', 'hotWithoutLeads', 'lowVisibilityVehicles', 'topPaths'] as $key) {
+            $data[$key] = collect($data[$key] ?? []);
+        }
+
+        return $data;
     }
 
     /**
