@@ -74,23 +74,24 @@
                     <div class="preview-box-feed shadow-2xl border border-slate-800">
                         <div id="slide-1" data-slide="{{ $fileSlug }}-feed-1.png" class="capture-feed kit-card flex flex-col justify-between p-12 relative">
                             <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-4">
+                                <div class="flex items-center">
                                     @if($logoUrl)
-                                        <div class="kit-logo-wrap p-3 rounded-2xl">
-                                            <img src="{{ $logoUrl }}" crossorigin="anonymous" alt="Tobias Veículos" class="h-20 w-auto object-contain rounded-xl shadow-sm">
+                                        <div class="kit-logo-wrap rounded-2xl">
+                                            <img src="{{ $logoUrl }}" crossorigin="anonymous" alt="Tobias Veículos" class="h-28 w-auto max-w-[420px] object-contain">
+                                        </div>
+                                    @else
+                                        <div>
+                                            <div class="text-3xl font-black tracking-tight">TOBIAS <span class="kit-accent">VEÍCULOS</span></div>
+                                            <div class="text-lg kit-sub">Qualidade e procedência</div>
                                         </div>
                                     @endif
-                                    <div>
-                                        <div class="text-3xl font-black tracking-tight">TOBIAS <span class="kit-accent">VEÍCULOS</span></div>
-                                        <div class="text-lg kit-sub">Qualidade e procedência</div>
-                                    </div>
                                 </div>
                                 @if($vehicle->is_featured)
                                     <span class="kit-badge font-extrabold text-xl px-6 py-2 rounded-full uppercase">Destaque</span>
                                 @endif
                             </div>
 
-                            <div class="w-full h-[540px] rounded-3xl overflow-hidden kit-frame border-4 my-6 flex items-center justify-center">
+                            <div class="w-full h-[520px] rounded-3xl overflow-hidden kit-frame border-4 my-4 flex items-center justify-center">
                                 @if($photoUrl)
                                     <img src="{{ $photoUrl }}" crossorigin="anonymous" alt="{{ $title }}" class="w-full h-full object-cover">
                                 @else
