@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Admin\VehiclePrintSheetController;
+use App\Http\Controllers\Admin\VehicleShareKitController;
 use App\Http\Controllers\Public\AboutController;
 use App\Http\Controllers\Public\LeadController;
 use App\Http\Controllers\Public\SeoController;
@@ -23,6 +24,8 @@ Route::post('/veiculos/{slug}/proposta', [LeadController::class, 'store'])
 Route::middleware('auth')->group(function (): void {
     Route::get('/admin/veiculos/{vehicle}/ficha-patio', VehiclePrintSheetController::class)
         ->name('admin.vehicles.print-sheet');
+    Route::get('/admin/veiculos/{vehicle}/kit-divulgacao', VehicleShareKitController::class)
+        ->name('admin.vehicles.share-kit');
 });
 
 Route::post('/track-event', TrackEventController::class)

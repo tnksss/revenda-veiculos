@@ -597,6 +597,12 @@ class VehicleResource extends Resource
                     ->color('info')
                     ->url(fn (Vehicle $record): string => route('admin.vehicles.print-sheet', $record), shouldOpenInNewTab: true),
 
+                Tables\Actions\Action::make('share_kit')
+                    ->label('Kit Divulgação')
+                    ->icon('heroicon-o-share')
+                    ->color('success')
+                    ->url(fn (Vehicle $record): string => route('admin.vehicles.share-kit', $record), shouldOpenInNewTab: true),
+
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\Action::make('marcarVendido')
                     ->label('Vendido')
