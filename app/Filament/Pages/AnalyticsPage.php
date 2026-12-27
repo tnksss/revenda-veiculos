@@ -204,10 +204,10 @@ class AnalyticsPage extends Page
                 'maxDailyViews' => $maxDailyViews,
                 'hourlyCounts' => $hourlyCounts,
                 'maxHourlyCount' => $maxHourlyCount,
-                'topVehicles' => $topVehicles,
-                'hotWithoutLeads' => $hotWithoutLeads,
-                'lowVisibilityVehicles' => $lowVisibilityVehicles,
-                'topPaths' => $topPaths,
+                'topVehicles' => $topVehicles->all(),
+                'hotWithoutLeads' => $hotWithoutLeads->all(),
+                'lowVisibilityVehicles' => $lowVisibilityVehicles->all(),
+                'topPaths' => $topPaths->all(),
                 'generatedAt' => now()->format('H:i'),
             ];
         });
