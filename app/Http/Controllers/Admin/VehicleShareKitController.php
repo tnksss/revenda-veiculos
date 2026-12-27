@@ -29,14 +29,18 @@ class VehicleShareKitController extends Controller
                 ? $vehicle->fuel_type->label()
                 : ($vehicle->fuel_type?->value ?? 'Não informado'));
 
-        $storyPhotos = $vehicle->getMedia('gallery')
-            ->take(2)
+        $allPhotos = $vehicle->getMedia('gallery')
             ->map(fn ($media): string => $media->getUrl('large') ?: $media->getUrl())
             ->filter()
             ->values()
             ->all();
 
-        $photoUrl = $storyPhotos[0] ?? '';
+        $storyPhotos = array_slice($allPhotos, 0, 2);
+        $carouselPhotos = array_slice($allPhotos, 1, 4);
+        $photoUrl = $allPhotos[0] ?? '';
+        $logoUrl = file_exists(public_path('logo-tobias.png'))
+            ? asset('logo-tobias.png')
+            : (file_exists(public_path('images/watermark.png')) ? asset('images/watermark.png') : null);
 
         $baseUrl = route('catalog.show', ['slug' => $vehicle->slug]);
         $whatsappUrl = $baseUrl.'?utm_source=whatsapp_share';
@@ -81,6 +85,8 @@ class VehicleShareKitController extends Controller
             'fuel' => $fuel,
             'photoUrl' => $photoUrl,
             'storyPhotos' => $storyPhotos,
+            'carouselPhotos' => $carouselPhotos,
+            'logoUrl' => $logoUrl,
             'baseUrl' => $baseUrl,
             'whatsappUrl' => $whatsappUrl,
             'qrUrl' => $qrUrl,
