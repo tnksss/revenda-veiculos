@@ -106,11 +106,21 @@
                         <div class="text-3xl text-slate-400">O seu próximo carro está aqui</div>
                     </div>
 
-                    <div class="w-full h-[820px] rounded-[40px] overflow-hidden bg-slate-800 border-4 border-slate-700 flex items-center justify-center">
-                        @if($photoUrl)
-                            <img src="{{ $photoUrl }}" crossorigin="anonymous" alt="{{ $title }}" class="w-full h-full object-cover">
+                    <div class="w-full h-[1040px] flex flex-col gap-5 justify-center">
+                        @if(count($storyPhotos) >= 2)
+                            @foreach($storyPhotos as $index => $storyPhoto)
+                                <div class="w-full h-[505px] rounded-[32px] overflow-hidden bg-slate-800 border-4 border-slate-700 flex items-center justify-center">
+                                    <img src="{{ $storyPhoto }}" crossorigin="anonymous" alt="{{ $title }} - Foto {{ $index + 1 }}" class="w-full h-full object-cover">
+                                </div>
+                            @endforeach
+                        @elseif($photoUrl)
+                            <div class="w-full h-[640px] rounded-[36px] overflow-hidden bg-slate-800 border-4 border-slate-700 flex items-center justify-center">
+                                <img src="{{ $photoUrl }}" crossorigin="anonymous" alt="{{ $title }}" class="w-full h-full object-cover">
+                            </div>
                         @else
-                            <span class="text-4xl text-slate-500">Sem foto de capa</span>
+                            <div class="w-full h-[640px] rounded-[36px] overflow-hidden bg-slate-800 border-4 border-slate-700 flex items-center justify-center">
+                                <span class="text-4xl text-slate-500">Sem foto de capa</span>
+                            </div>
                         @endif
                     </div>
 
