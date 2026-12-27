@@ -22,7 +22,7 @@
         .kit-card .kit-price { background-color: #f59e0b; color: #0f172a; }
         .kit-card .kit-accent { color: #d97706; }
         .kit-card .kit-badge { background-color: #0f172a; color: #ffffff; }
-        .kit-card .kit-logo-wrap { background-color: #0f172a; }
+        .kit-card .kit-logo-wrap { background-color: transparent; padding: 0; }
 
         /* Tema Escuro */
         body.theme-dark .kit-card { background-color: #0f172a; color: #ffffff; border-color: #334155; }
@@ -77,7 +77,7 @@
                                 <div class="flex items-center gap-4">
                                     @if($logoUrl)
                                         <div class="kit-logo-wrap p-3 rounded-2xl">
-                                            <img src="{{ $logoUrl }}" crossorigin="anonymous" alt="Tobias Veículos" class="h-12 w-auto object-contain">
+                                            <img src="{{ $logoUrl }}" crossorigin="anonymous" alt="Tobias Veículos" class="h-20 w-auto object-contain rounded-xl shadow-sm">
                                         </div>
                                     @endif
                                     <div>
@@ -132,7 +132,7 @@
                                     <div class="flex items-center gap-3">
                                         @if($logoUrl)
                                             <div class="kit-logo-wrap p-2 rounded-xl">
-                                                <img src="{{ $logoUrl }}" crossorigin="anonymous" alt="Tobias Veículos" class="h-9 w-auto object-contain">
+                                                <img src="{{ $logoUrl }}" crossorigin="anonymous" alt="Tobias Veículos" class="h-24 w-auto object-contain rounded-2xl rounded-lg">
                                             </div>
                                         @endif
                                         <div>
@@ -189,7 +189,7 @@
                         <div class="flex flex-col items-center text-center space-y-2 pt-4">
                             @if($logoUrl)
                                 <div class="kit-logo-wrap p-3 rounded-2xl mb-2">
-                                    <img src="{{ $logoUrl }}" crossorigin="anonymous" alt="Tobias Veículos" class="h-14 w-auto object-contain">
+                                    <img src="{{ $logoUrl }}" crossorigin="anonymous" alt="Tobias Veículos" class="h-24 w-auto object-contain rounded-2xl">
                                 </div>
                             @endif
                             <div class="text-5xl font-black tracking-tight">TOBIAS <span class="kit-accent">VEÍCULOS</span></div>
