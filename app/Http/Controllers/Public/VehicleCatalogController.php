@@ -66,6 +66,70 @@ class VehicleCatalogController extends Controller
         ]);
     }
 
+    public function category(Request $request, string $category): View
+    {
+        $categories = [
+            'automaticos' => [
+                'title' => 'Carros Automáticos em Guarapuava | Tobias Veículos',
+                'description' => 'Confira nosso estoque de carros automáticos seminovos em Guarapuava - PR. Qualidade, procedência e financiamento facilitado.',
+                'heading' => 'Carros Automáticos em Guarapuava',
+                'subtitle' => 'Conforto e praticidade no trânsito com garantia e procedência.',
+                'filters' => ['transmission' => TransmissionType::Automatic->value],
+                'apply' => fn (Builder $q) => $q->where('transmission', TransmissionType::Automatic->value),
+            ],
+            'ate-60-mil' => [
+                'title' => 'Carros até R$ 60.000 em Guarapuava | Tobias Veículos',
+                'description' => 'Veja as melhores opções de carros seminovos até R$ 60 mil em Guarapuava - PR. Aceitamos seu usado na troca.',
+                'heading' => 'Carros até R$ 60.000 em Guarapuava',
+                'subtitle' => 'Ótimo custo-benefício com entrada facilitada e financiamento.',
+                'filters' => ['max_price' => 60000],
+                'apply' => fn (Builder $q) => $q->where('price', '<=', 60000),
+            ],
+            'ate-100-mil' => [
+                'title' => 'Carros até R$ 100.000 em Guarapuava | Tobias Veículos',
+                'description' => 'Seminovos selecionados até R$ 100 mil em Guarapuava - PR. Simule seu financiamento na Tobias Veículos.',
+                'heading' => 'Carros até R$ 100.000 em Guarapuava',
+                'subtitle' => 'Modelos completos, revisados e prontos para sair.',
+                'filters' => ['max_price' => 100000],
+                'apply' => fn (Builder $q) => $q->where('price', '<=', 100000),
+            ],
+            'seminovos-guarapuava' => [
+                'title' => 'Carros Seminovos em Guarapuava | Tobias Veículos',
+                'description' => 'Estoque completo de carros seminovos em Guarapuava - PR. Compra, venda, troca e financiamento com segurança.',
+                'heading' => 'Carros Seminovos em Guarapuava',
+                'subtitle' => 'Todos os veículos disponíveis com procedência garantida.',
+                'filters' => [],
+                'apply' => fn (Builder $q) => $q,
+            ],
+        ];
+
+        abort_unless(isset($categories[$category]), 404);
+        $config = $categories[$category];
+
+        $query = Vehicle::query()
+            ->publiclyVisible()
+            ->with('media');
+
+        ($config['apply'])($query);
+
+        $vehicles = $query
+            ->orderByDesc('is_featured')
+            ->orderByDesc('created_at')
+            ->paginate(12)
+            ->withQueryString();
+
+        return view('catalog.index', [
+            'vehicles' => $vehicles,
+            'filters' => $config['filters'],
+            'fuelTypes' => FuelType::cases(),
+            'transmissionTypes' => TransmissionType::cases(),
+            'seoTitle' => $config['title'],
+            'seoDescription' => $config['description'],
+            'seoHeading' => $config['heading'],
+            'seoSubtitle' => $config['subtitle'],
+        ]);
+    }
+
     public function show(Request $request, string $slug, AnalyticsTracker $tracker): View
     {
         $vehicle = Vehicle::query()

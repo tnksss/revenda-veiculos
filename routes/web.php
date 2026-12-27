@@ -15,6 +15,18 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [VehicleCatalogController::class, 'index'])->name('catalog.index');
 Route::get('/sobre', AboutController::class)->name('pages.about');
 Route::view('/privacidade', 'pages.privacy')->name('pages.privacy');
+Route::get('/carros-automaticos', [VehicleCatalogController::class, 'category'])
+    ->defaults('category', 'automaticos')
+    ->name('catalog.category.automaticos');
+Route::get('/carros-ate-60-mil', [VehicleCatalogController::class, 'category'])
+    ->defaults('category', 'ate-60-mil')
+    ->name('catalog.category.ate60');
+Route::get('/carros-ate-100-mil', [VehicleCatalogController::class, 'category'])
+    ->defaults('category', 'ate-100-mil')
+    ->name('catalog.category.ate100');
+Route::get('/carros-seminovos-guarapuava', [VehicleCatalogController::class, 'category'])
+    ->defaults('category', 'seminovos-guarapuava')
+    ->name('catalog.category.seminovos');
 Route::get('/veiculos/{slug}', [VehicleCatalogController::class, 'show'])->name('catalog.show');
 Route::get('/veiculos/{slug}/whatsapp', VehicleWhatsappRedirectController::class)->name('catalog.whatsapp');
 Route::post('/veiculos/{slug}/proposta', [LeadController::class, 'store'])

@@ -42,6 +42,22 @@ class SeoController extends Controller
                 'image' => null,
             ];
 
+            foreach ([
+                ['route' => 'catalog.category.automaticos', 'priority' => '0.9', 'changefreq' => 'daily'],
+                ['route' => 'catalog.category.ate60', 'priority' => '0.9', 'changefreq' => 'daily'],
+                ['route' => 'catalog.category.ate100', 'priority' => '0.9', 'changefreq' => 'daily'],
+                ['route' => 'catalog.category.seminovos', 'priority' => '0.9', 'changefreq' => 'daily'],
+                ['route' => 'pages.about', 'priority' => '0.5', 'changefreq' => 'monthly'],
+            ] as $staticPage) {
+                $urls[] = [
+                    'loc' => route($staticPage['route']),
+                    'lastmod' => now()->toAtomString(),
+                    'changefreq' => $staticPage['changefreq'],
+                    'priority' => $staticPage['priority'],
+                    'image' => null,
+                ];
+            }
+
             Vehicle::query()
                 ->publiclyVisible()
                 ->latest('updated_at')
