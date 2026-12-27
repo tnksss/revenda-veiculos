@@ -58,6 +58,12 @@
                 <button onclick="downloadCard('card-story', '{{ $fileSlug }}-stories.png')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-4 py-2.5 rounded-lg text-sm transition cursor-pointer">
                     Baixar Stories
                 </button>
+                <button onclick="shareFeedWhatsApp(this)" class="bg-green-600 hover:bg-green-500 text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition cursor-pointer">
+                    Compartilhar Feed + Texto
+                </button>
+                <button onclick="shareStoryWhatsApp(this)" class="bg-teal-600 hover:bg-teal-500 text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition cursor-pointer">
+                    Compartilhar Stories
+                </button>
             </div>
         </div>
 
@@ -285,6 +291,80 @@
             for (const slide of slides) {
                 await downloadCard(slide.id, slide.dataset.slide);
                 await new Promise(r => setTimeout(r, 350));
+            }
+        }
+
+        async function cardToFile(elementId, filename) {
+            const node = document.getElementById(elementId);
+            const prevTransform = node.style.transform;
+            node.style.transform = 'none';
+            try {
+                const dataUrl = await htmlToImage.toPng(node, { pixelRatio: 1, cacheBust: true });
+                const res = await fetch(dataUrl);
+                const blob = await res.blob();
+                return new File([blob], filename, { type: 'image/png' });
+            } finally {
+                node.style.transform = prevTransform;
+            }
+        }
+
+        async function shareFeedWhatsApp(btn) {
+            const original = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Preparando...';
+            try {
+                const text = document.getElementById('whatsapp-text').value;
+                const slides = document.querySelectorAll('[data-slide]');
+                const files = [];
+                for (const slide of slides) {
+                    files.push(await cardToFile(slide.id, slide.dataset.slide));
+                }
+
+                if (navigator.canShare && navigator.canShare({ files })) {
+                    await navigator.share({
+                        files,
+                        text,
+                        title: '{{ $title }}',
+                    });
+                } else if (navigator.share) {
+                    await navigator.share({ text, title: '{{ $title }}' });
+                } else {
+                    await navigator.clipboard.writeText(text);
+                    alert('Seu navegador não suporta envio direto de arquivos (normal no PC). O texto do WhatsApp foi copiado — use os botões de Baixar para salvar as imagens!');
+                }
+            } catch (e) {
+                if (e.name !== 'AbortError') {
+                    alert('Não foi possível compartilhar. Tente baixar as imagens manualmente.');
+                    console.error(e);
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = original;
+            }
+        }
+
+        async function shareStoryWhatsApp(btn) {
+            const original = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Preparando...';
+            try {
+                const file = await cardToFile('card-story', '{{ $fileSlug }}-stories.png');
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: '{{ $title }} - Stories',
+                    });
+                } else {
+                    alert('Seu navegador não suporta envio direto de arquivos (normal no PC). Use o botão Baixar Stories!');
+                }
+            } catch (e) {
+                if (e.name !== 'AbortError') {
+                    alert('Não foi possível compartilhar o Stories.');
+                    console.error(e);
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = original;
             }
         }
 
