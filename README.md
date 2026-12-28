@@ -1,3 +1,5 @@
+![Tests](https://github.com/tnksss/revenda-veiculos/actions/workflows/tests.yml/badge.svg)
+
 # 🚗 AutoGestor — Plataforma Comercial & Vitrine Digital para Revendas de Veículos
 
 Sistema completo de gestão de estoque, vitrine pública de alta conversão, captação de leads e operação comercial desenvolvida sob medida para revendas de veículos seminovos e usados.
