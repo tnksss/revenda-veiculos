@@ -292,7 +292,7 @@ class VehicleResource extends Resource
                                     ->maxFiles(20)
                                     ->imageEditor()
                                     ->panelLayout('grid')
-                                    ->helperText('Selecione várias imagens simultaneamente. Arraste para definir a ordem: a primeira foto será a capa. A marca d\'água é aplicada automaticamente.')
+                                    ->helperText('Selecione várias imagens simultaneamente. Arraste para definir a ordem: a primeira foto será a capa. A marca d\'água é aplicada automaticamente. Dica para celular: salve o cadastro primeiro como Em preparação e depois adicione as fotos.')
                                     ->columnSpanFull(),
                             ]),
 
