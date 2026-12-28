@@ -69,3 +69,59 @@ it('renders merchant listing structured data fields on vehicle detail page', fun
         ->assertSee('"shippingDetails":', false)
         ->assertSee('"hasMerchantReturnPolicy":', false);
 });
+
+it('lists local seo category pages in sitemap.xml', function () {
+    $this->get('/sitemap.xml')
+        ->assertOk()
+        ->assertSee(url('/carros-automaticos'))
+        ->assertSee(url('/carros-ate-60-mil'))
+        ->assertSee(url('/carros-ate-100-mil'))
+        ->assertSee(url('/carros-seminovos-guarapuava'));
+});
+
+it('renders local seo category pages with proper filtering', function () {
+    $autoCheap = Vehicle::factory()->available()->create([
+        'brand' => 'Hyundai',
+        'model' => 'HB20-SEO-AUTO60',
+        'price' => 55000,
+        'transmission' => \App\Enums\TransmissionType::Automatic,
+    ]);
+
+    $manualMid = Vehicle::factory()->available()->create([
+        'brand' => 'Volkswagen',
+        'model' => 'Polo-SEO-MAN80',
+        'price' => 80000,
+        'transmission' => \App\Enums\TransmissionType::Manual,
+    ]);
+
+    $expensive = Vehicle::factory()->available()->create([
+        'brand' => 'Toyota',
+        'model' => 'Hilux-SEO-EXP200',
+        'price' => 200000,
+        'transmission' => \App\Enums\TransmissionType::Automatic,
+    ]);
+
+    $this->get('/carros-automaticos')
+        ->assertOk()
+        ->assertSee($autoCheap->model)
+        ->assertSee($expensive->model)
+        ->assertDontSee($manualMid->model);
+
+    $this->get('/carros-ate-60-mil')
+        ->assertOk()
+        ->assertSee($autoCheap->model)
+        ->assertDontSee($manualMid->model)
+        ->assertDontSee($expensive->model);
+
+    $this->get('/carros-ate-100-mil')
+        ->assertOk()
+        ->assertSee($autoCheap->model)
+        ->assertSee($manualMid->model)
+        ->assertDontSee($expensive->model);
+
+    $this->get('/carros-seminovos-guarapuava')
+        ->assertOk()
+        ->assertSee($autoCheap->model)
+        ->assertSee($manualMid->model)
+        ->assertSee($expensive->model);
+});
