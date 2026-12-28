@@ -1,4 +1,4 @@
-![Tests](https://github.com/tnksss/revenda-veiculos/actions/workflows/tests.yml/badge.svg)
+![Tests](https://github.com/tnksss/revenda-veiculos/actions/workflows/tests.yml/badge.svg) [![codecov](https://codecov.io/gh/tnksss/revenda-veiculos/graph/badge.svg)](https://codecov.io/gh/tnksss/revenda-veiculos)
 
 # 🚗 AutoGestor — Plataforma Comercial & Vitrine Digital para Revendas de Veículos
 
