@@ -21,7 +21,7 @@ enum VehicleAcquisitionType: string implements HasColor, HasIcon, HasLabel
         };
     }
 
-    public function getColor(): string|array|null
+    public function getColor(): string
     {
         return match ($this) {
             self::Own => 'primary',
@@ -29,7 +29,7 @@ enum VehicleAcquisitionType: string implements HasColor, HasIcon, HasLabel
         };
     }
 
-    public function getIcon(): ?string
+    public function getIcon(): string
     {
         return match ($this) {
             self::Own => 'heroicon-m-building-storefront',

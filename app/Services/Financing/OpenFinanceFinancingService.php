@@ -16,7 +16,7 @@ class OpenFinanceFinancingService
     /**
      * Mapeia trechos do nome da organização no diretório Open Finance para os códigos COMPE locais.
      *
-     * @var array<string, string>
+     * @var array<int|string, string>
      */
     private const BANK_MATCHERS = [
         '341' => 'itau',
@@ -114,7 +114,7 @@ class OpenFinanceFinancingService
             $matchedCode = null;
 
             foreach (self::BANK_MATCHERS as $code => $needle) {
-                if (str_contains($orgName, $needle) || ($code === '655' && str_contains($orgName, 'bv '))) {
+                if (str_contains($orgName, $needle) || ((string) $code === '655' && str_contains($orgName, 'bv '))) {
                     $matchedCode = $code;
                     break;
                 }
