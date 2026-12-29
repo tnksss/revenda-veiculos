@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Widgets;
 
 use App\Models\Vehicle;
@@ -11,7 +13,7 @@ class TopVehiclesTable extends BaseWidget
 {
     protected static ?int $sort = 2;
 
-    protected int | string | array $columnSpan = 'full';
+    protected int|string|array $columnSpan = 'full';
 
     protected static ?string $heading = 'Veículos Mais Acessados (Últimos 30 dias)';
 
@@ -23,12 +25,12 @@ class TopVehiclesTable extends BaseWidget
             ->query(
                 Vehicle::query()
                     ->withCount([
-                        'siteEvents as views_count' => fn ($q) =>$q
-                            ->where('event_type', 'vehicle_view')
-                            ->where('created_at', '>=', $since),
-                        'siteEvents as whatsapp_count' => fn ($q) =>$q
-                            ->where('event_type', 'whatsapp_click')
-                            ->where('created_at', '>=', $since),
+                        'siteEvents as views_count' => fn ($q) => $q
+                            ->vehicleViews()
+                            ->since($since),
+                        'siteEvents as whatsapp_count' => fn ($q) => $q
+                            ->whatsappClicks()
+                            ->since($since),
                     ])
                     ->orderByDesc('views_count')
                     ->limit(10)

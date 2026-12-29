@@ -40,7 +40,7 @@ class AnalyticsService
             $previousMetrics = $this->computePeriodMetrics($prevSince, $since);
 
             $rawEvents = SiteEvent::query()
-                ->where('created_at', '>=', $since)
+                ->since($since)
                 ->select(['event_type', 'created_at', 'path'])
                 ->get();
 
@@ -65,7 +65,7 @@ class AnalyticsService
                 $dayKey = $dt->format('Y-m-d');
                 $hour = (int) $dt->format('G');
 
-                if (in_array($event->event_type, ['page_view', 'vehicle_view'], true)) {
+                if (in_array($event->event_type, [SiteEvent::TYPE_PAGE_VIEW, SiteEvent::TYPE_VEHICLE_VIEW], true)) {
                     $hourlyCounts[$hour]++;
                 }
 
@@ -73,11 +73,11 @@ class AnalyticsService
                     continue;
                 }
 
-                if ($event->event_type === 'vehicle_view') {
+                if ($event->event_type === SiteEvent::TYPE_VEHICLE_VIEW) {
                     $dailyMap[$dayKey]['views']++;
-                } elseif ($event->event_type === 'financing_simulate') {
+                } elseif ($event->event_type === SiteEvent::TYPE_FINANCING_SIMULATE) {
                     $dailyMap[$dayKey]['simulations']++;
-                } elseif ($event->event_type === 'whatsapp_click') {
+                } elseif ($event->event_type === SiteEvent::TYPE_WHATSAPP_CLICK) {
                     $dailyMap[$dayKey]['contacts']++;
                 }
             }
@@ -90,14 +90,14 @@ class AnalyticsService
                 ->where('status', VehicleStatus::Available)
                 ->withCount([
                     'siteEvents as views_count' => fn ($q) => $q
-                        ->where('event_type', 'vehicle_view')
-                        ->where('created_at', '>=', $since),
+                        ->vehicleViews()
+                        ->since($since),
                     'siteEvents as simulations_count' => fn ($q) => $q
-                        ->where('event_type', 'financing_simulate')
-                        ->where('created_at', '>=', $since),
+                        ->financingSimulations()
+                        ->since($since),
                     'siteEvents as whatsapp_count' => fn ($q) => $q
-                        ->where('event_type', 'whatsapp_click')
-                        ->where('created_at', '>=', $since),
+                        ->whatsappClicks()
+                        ->since($since),
                     'leads as leads_count' => fn ($q) => $q
                         ->where('created_at', '>=', $since),
                 ])
@@ -144,8 +144,8 @@ class AnalyticsService
                 ->values();
 
             $topPaths = SiteEvent::query()
-                ->where('created_at', '>=', $since)
-                ->whereIn('event_type', ['page_view', 'vehicle_view'])
+                ->since($since)
+                ->pageOrVehicleViews()
                 ->whereNotNull('path')
                 ->select('path', DB::raw('COUNT(*) as hits'))
                 ->groupBy('path')
@@ -201,28 +201,24 @@ class AnalyticsService
     private function computePeriodMetrics(Carbon $from, Carbon $to): array
     {
         $uniqueVisitors = SiteEvent::query()
-            ->where('created_at', '>=', $from)
-            ->where('created_at', '<', $to)
-            ->whereIn('event_type', ['page_view', 'vehicle_view'])
+            ->betweenDates($from, $to)
+            ->pageOrVehicleViews()
             ->distinct('ip_hash')
             ->count('ip_hash');
 
         $vehicleViews = SiteEvent::query()
-            ->where('created_at', '>=', $from)
-            ->where('created_at', '<', $to)
-            ->where('event_type', 'vehicle_view')
+            ->betweenDates($from, $to)
+            ->vehicleViews()
             ->count();
 
         $simulations = SiteEvent::query()
-            ->where('created_at', '>=', $from)
-            ->where('created_at', '<', $to)
-            ->where('event_type', 'financing_simulate')
+            ->betweenDates($from, $to)
+            ->financingSimulations()
             ->count();
 
         $whatsappClicks = SiteEvent::query()
-            ->where('created_at', '>=', $from)
-            ->where('created_at', '<', $to)
-            ->where('event_type', 'whatsapp_click')
+            ->betweenDates($from, $to)
+            ->whatsappClicks()
             ->count();
 
         $formLeads = Lead::query()

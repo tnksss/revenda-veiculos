@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Widgets;
 
 use App\Models\SiteEvent;
@@ -14,21 +16,24 @@ class TrafficStatsOverview extends BaseWidget
     {
         $since = now()->subDays(30);
 
-        $uniqueVisitors = SiteEvent::where('created_at', '>=',$since)
-            ->whereIn('event_type', ['page_view', 'vehicle_view'])
+        $uniqueVisitors = SiteEvent::query()
+            ->since($since)
+            ->pageOrVehicleViews()
             ->distinct('ip_hash')
             ->count('ip_hash');
 
-        $vehicleViews = SiteEvent::where('created_at', '>=',$since)
-            ->where('event_type', 'vehicle_view')
+        $vehicleViews = SiteEvent::query()
+            ->since($since)
+            ->vehicleViews()
             ->count();
 
-        $whatsappClicks = SiteEvent::where('created_at', '>=',$since)
-            ->where('event_type', 'whatsapp_click')
+        $whatsappClicks = SiteEvent::query()
+            ->since($since)
+            ->whatsappClicks()
             ->count();
 
-        $conversionRate =$vehicleViews > 0
-            ? number_format(($whatsappClicks / $vehicleViews) * 100, 1, ',', '.') . '%'
+        $conversionRate = $vehicleViews > 0
+            ? number_format(($whatsappClicks / $vehicleViews) * 100, 1, ',', '.').'%'
             : '0,0%';
 
         return [
