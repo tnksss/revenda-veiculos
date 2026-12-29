@@ -127,6 +127,10 @@ class LeadDistributionService
                     : $whatsappSellers->get($currentIndex + 1);
             }
 
+            if (! $chosen instanceof User) {
+                throw new \RuntimeException('Nenhum vendedor disponível para distribuição de leads.');
+            }
+
             Cache::forever('leads:last_whatsapp_seller_id', $chosen->id);
 
             return $chosen;
