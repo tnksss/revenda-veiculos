@@ -271,8 +271,7 @@ class PlateBlurService
         $saved = match ($type) {
             IMAGETYPE_JPEG => imagejpeg($image, $imagePath, 90),
             IMAGETYPE_PNG => imagepng($image, $imagePath, 6),
-            IMAGETYPE_WEBP => imagewebp($image, $imagePath, 90),
-            default => false,
+            default => imagewebp($image, $imagePath, 90),
         };
 
         imagedestroy($image);
