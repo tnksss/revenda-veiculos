@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[ObservedBy([LeadObserver::class])]
 class Lead extends Model
 {
+    /** @use HasFactory<\Database\Factories\LeadFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -47,11 +48,13 @@ class Lead extends Model
         ];
     }
 
+    /** @return BelongsTo<Vehicle, $this> */
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function assignedUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to');

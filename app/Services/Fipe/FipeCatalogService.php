@@ -112,6 +112,8 @@ class FipeCatalogService
         });
     }
 
+    /** @return array<int|string, mixed> */
+
     public function getModels(string $brandCode, string$vehicleType = 'cars'): array
     {
         if ($brandCode === '') {
@@ -210,7 +212,7 @@ class FipeCatalogService
     {
         $clean = trim($fipeModelName);$parts = preg_split('/\s+/', $clean, 2) ?: [$clean];
 
-        $model = $parts[0] ?? $clean;
+        $model = $parts[0];
         $version = $parts[1] ?? $clean;
 
         $lower = Str::lower($clean);

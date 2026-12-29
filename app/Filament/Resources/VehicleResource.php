@@ -622,6 +622,7 @@ class VehicleResource extends Resource
             ]);
     }
 
+    /** @return Builder<Vehicle> */
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()

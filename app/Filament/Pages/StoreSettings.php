@@ -16,6 +16,7 @@ use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 
+/** @property Form $form */
 class StoreSettings extends Page implements HasForms
 {
     use InteractsWithForms;
@@ -32,6 +33,7 @@ class StoreSettings extends Page implements HasForms
 
     protected static string $view = 'filament.pages.store-settings';
 
+    /** @var array<string, mixed>|null */
     public ?array $data = [];
 
     public static function canAccess(): bool
@@ -151,6 +153,7 @@ class StoreSettings extends Page implements HasForms
             ->statePath('data');
     }
 
+    /** @return array<int, Action> */
     protected function getFormActions(): array
     {
         return [

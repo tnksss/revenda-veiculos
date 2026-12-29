@@ -19,15 +19,9 @@ class VehicleShareKitController extends Controller
         $price = 'R$ '.number_format((float) $vehicle->price, 2, ',', '.');
         $priceShort = 'R$ '.number_format((float) $vehicle->price, 0, ',', '.');
 
-        $transmission = $vehicle->transmission?->getLabel()
-            ?? (is_object($vehicle->transmission) && method_exists($vehicle->transmission, 'label')
-                ? $vehicle->transmission->label()
-                : ($vehicle->transmission?->value ?? 'Não informado'));
+        $transmission = $vehicle->transmission->getLabel();
 
-        $fuel = $vehicle->fuel_type?->getLabel()
-            ?? (is_object($vehicle->fuel_type) && method_exists($vehicle->fuel_type, 'label')
-                ? $vehicle->fuel_type->label()
-                : ($vehicle->fuel_type?->value ?? 'Não informado'));
+        $fuel = $vehicle->fuel_type->getLabel();
 
         $allPhotos = $vehicle->getMedia('gallery')
             ->map(fn ($media): string => $media->getUrl('large') ?: $media->getUrl())

@@ -85,7 +85,7 @@ class UserResource extends Resource
                         Forms\Components\Toggle::make('receives_leads')
                             ->label('Participa da Fila de Leads (Rodízio)')
                             ->default(true)
-                            ->visible(fn (Forms\Get $get): bool => ($get('role')?->value ?? $get('role')) === UserRole::Seller->value)
+                            ->visible(fn (Forms\Get $get): bool => ($get('role') instanceof UserRole ? $get('role')->value : $get('role')) === UserRole::Seller->value)
                             ->helperText('Desmarque para pausar temporariamente o recebimento de novos leads (férias/folga).')
                             ->columnSpanFull(),
 

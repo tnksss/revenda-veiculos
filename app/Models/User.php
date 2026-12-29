@@ -27,6 +27,7 @@ use Illuminate\Support\Carbon;
  */
 class User extends Authenticatable implements FilamentUser
 {
+    /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory;
     use Notifiable;
 
@@ -68,11 +69,13 @@ class User extends Authenticatable implements FilamentUser
             && in_array($this->role, [UserRole::Admin, UserRole::Seller], true);
     }
 
+    /** @return HasMany<Lead, $this> */
     public function assignedLeads(): HasMany
     {
         return $this->hasMany(Lead::class, 'assigned_to');
     }
 
+    /** @return HasMany<Vehicle, $this> */
     public function vehicles(): HasMany
     {
         return $this->hasMany(Vehicle::class, 'created_by');

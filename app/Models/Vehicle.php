@@ -29,9 +29,20 @@ use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
+/**
+ * @property string|null $plate
+ * @property VehicleAcquisitionType $acquisition_type
+ * @property ConsignmentCommissionType|null $consignment_commission_type
+ * @property ConsignmentLocation|null $consignment_location
+ * @property ConsignmentPayoutStatus|null $consignment_payout_status
+ * @property VehicleStatus $status
+ * @property FuelType $fuel_type
+ * @property TransmissionType $transmission
+ */
 #[ObservedBy([VehicleObserver::class])]
 class Vehicle extends Model implements HasMedia
 {
+    /** @use HasFactory<\Database\Factories\VehicleFactory> */
     use HasFactory;
     use InteractsWithMedia;
     use SoftDeletes;
@@ -155,6 +166,7 @@ class Vehicle extends Model implements HasMedia
         };
     }
 
+    /** @return Attribute<string|null, string|null> */
     protected function plate(): Attribute
     {
         return Attribute::make(
@@ -164,6 +176,7 @@ class Vehicle extends Model implements HasMedia
         );
     }
 
+    /** @return Attribute<string, never> */
     protected function plateEnding(): Attribute
     {
         return Attribute::make(
@@ -216,26 +229,34 @@ class Vehicle extends Model implements HasMedia
         return $url !== '' ? $url : null;
     }
 
+    /** @return BelongsTo<User, $this> */
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function consignmentSeller(): BelongsTo
     {
         return $this->belongsTo(User::class, 'consignment_seller_id');
     }
 
+    /** @return HasMany<VehicleLog, $this> */
     public function logs(): HasMany
     {
         return $this->hasMany(VehicleLog::class)->latest();
     }
 
+    /** @return HasMany<Lead, $this> */
     public function leads(): HasMany
     {
         return $this->hasMany(Lead::class);
     }
 
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
     public function scopePubliclyVisible(Builder $query): Builder
     {
         return $query->whereIn('status', [
@@ -262,6 +283,7 @@ class Vehicle extends Model implements HasMedia
         ]);
     }
 
+    /** @return HasMany<SiteEvent, $this> */
     public function siteEvents(): HasMany
     {
         return $this->hasMany(SiteEvent::class);
