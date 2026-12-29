@@ -55,8 +55,6 @@ class Vehicle extends Model implements HasMedia
         'acquisition_type',
         'consignment_lead_routing',
         'consignment_seller_id',
-        'consignment_lead_routing',
-        'consignment_seller_id',
         'consignment_location',
         'consignor_name',
         'consignor_document',
