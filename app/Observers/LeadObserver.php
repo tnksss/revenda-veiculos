@@ -27,7 +27,7 @@ class LeadObserver
         $nextSeller = app(LeadDistributionService::class)->resolveNextAssignee($vehicle);
 
         if ($nextSeller !== null) {
-            $lead->assigned_to = $nextSeller->id;
+            $lead->assigned_to = max(0, $nextSeller->id);
         }
     }
 

@@ -178,7 +178,7 @@ class PlateBlurService
             $origH = imagesy($source);
         }
 
-        $targetW = min($origW, self::MAX_API_WIDTH);
+        $targetW = max(1, min($origW, self::MAX_API_WIDTH));
         $targetH = max(1, (int) round($origH * ($targetW / max(1, $origW))));
 
         $resized = imagecreatetruecolor($targetW, $targetH);
@@ -263,8 +263,10 @@ class PlateBlurService
             } else {
                 $dark = imagecolorallocate($image, 17, 24, 39);
                 $border = imagecolorallocate($image, 55, 65, 81);
-                imagefilledrectangle($image, $x1, $y1, $x2, $y2, $dark);
-                imagerectangle($image, $x1, $y1, $x2, $y2, $border);
+                if ($dark !== false && $border !== false) {
+                    imagefilledrectangle($image, $x1, $y1, $x2, $y2, $dark);
+                    imagerectangle($image, $x1, $y1, $x2, $y2, $border);
+                }
             }
         }
 

@@ -99,7 +99,7 @@ class OpenFinanceFinancingService
 
     /**
      * @param array<int, mixed> $participants
-     * @return array<string, string>
+     * @return array<int|string, string>
      */
     private function extractPersonalFinancingEndpoints(array $participants): array
     {

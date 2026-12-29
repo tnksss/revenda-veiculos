@@ -3,7 +3,7 @@
 ![PHP](https://img.shields.io/badge/PHP-8.5-777BB4?style=flat&logo=php&logoColor=white)
 ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?style=flat&logo=laravel&logoColor=white)
 ![Filament](https://img.shields.io/badge/Filament-v3-FDAE4B?style=flat&logo=laravel&logoColor=white)
-![PHPStan](https://img.shields.io/badge/PHPStan-Level_6-000000?style=flat&logo=php&logoColor=white)
+![PHPStan](https://img.shields.io/badge/PHPStan-Level_7-000000?style=flat&logo=php&logoColor=white)
 
 # 🚗 AutoGestor — Plataforma Comercial & Vitrine Digital para Revendas de Veículos
 
@@ -31,7 +31,7 @@ Projetado para resolver os gargalos reais do dia a dia de uma revenda — da che
 - **Banco de Dados:** PostgreSQL (com suporte a `jsonb` para notificações e auditoria)
 - **Mídia & Imagens:** Spatie Laravel Media Library
 - **Frontend Público:** Blade • Tailwind CSS • Vite
-- **Qualidade & Testes:** PestPHP • Larastan (PHPStan Nível 6) • Laravel Pint
+- **Qualidade & Testes:** PestPHP • Larastan (PHPStan Nível 7) • Laravel Pint
 
 ---
 
