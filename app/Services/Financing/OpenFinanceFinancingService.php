@@ -49,7 +49,7 @@ class OpenFinanceFinancingService
                 return [
                     'updated' => 0,
                     'checked' => 0,
-                    'errors' => ['Diretório Open Finance respondeu HTTP ' . $response->status()],
+                    'errors' => ['Diretório Open Finance respondeu HTTP '.$response->status()],
                 ];
             }
 
@@ -72,6 +72,7 @@ class OpenFinanceFinancingService
 
                 if ($parsed === null) {
                     $errors[] = "{$rateModel->bank_name}: endpoint indisponível ou sem modalidade veículos.";
+
                     continue;
                 }
 
@@ -98,7 +99,7 @@ class OpenFinanceFinancingService
     }
 
     /**
-     * @param array<int, mixed> $participants
+     * @param  array<int, mixed>  $participants
      * @return array<int|string, string>
      */
     private function extractPersonalFinancingEndpoints(array $participants): array

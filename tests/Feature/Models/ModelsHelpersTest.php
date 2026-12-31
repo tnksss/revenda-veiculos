@@ -7,12 +7,13 @@ use App\Models\Lead;
 use App\Models\StoreSetting;
 use App\Models\User;
 use App\Models\Vehicle;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
 it('resolves StoreSetting urls, address, iframe extraction, and defaults', function () {
-    $empty = new StoreSetting();
+    $empty = new StoreSetting;
 
     expect($empty->fullAddress())->toBe('')
         ->and($empty->facadePhotoUrl())->toBeNull()
@@ -75,8 +76,8 @@ it('handles User photoUrl, initials, roles, and relationships', function () {
     expect($user->isAdmin())->toBeFalse()
         ->and($user->photoUrl())->toBeNull()
         ->and($user->initials())->toBe('CS')
-        ->and($user->assignedLeads())->toBeInstanceOf(\Illuminate\Database\Eloquent\Relations\HasMany::class)
-        ->and($user->vehicles())->toBeInstanceOf(\Illuminate\Database\Eloquent\Relations\HasMany::class);
+        ->and($user->assignedLeads())->toBeInstanceOf(HasMany::class)
+        ->and($user->vehicles())->toBeInstanceOf(HasMany::class);
 
     $user->name = 'Ana';
     $user->photo_path = 'users/ana.jpg';

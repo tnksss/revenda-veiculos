@@ -25,7 +25,7 @@ it('simulates vehicle financing and builds catalog payload', function () {
     ]);
 
     $vehicle = Vehicle::factory()->create(['year_model' => now()->year - 2]);
-    $calc = new VehicleFinancingCalculator();
+    $calc = new VehicleFinancingCalculator;
 
     $result = $calc->simulate(
         vehiclePrice: 100000,
@@ -159,7 +159,7 @@ it('syncs rates from OpenFinanceFinancingService and skips manual or unavailable
         'https://api.bradesco.test/personal-financings' => Http::response([], 500),
     ]);
 
-    $service = new OpenFinanceFinancingService();
+    $service = new OpenFinanceFinancingService;
     $summary = $service->syncFromOpenFinance();
 
     expect($summary['checked'])->toBe(3)
@@ -173,7 +173,7 @@ it('handles HTTP error from Open Finance directory', function () {
         'https://data.directory.openbankingbrasil.org.br/participants' => Http::response('erro', 503),
     ]);
 
-    $fail = (new OpenFinanceFinancingService())->syncFromOpenFinance();
+    $fail = (new OpenFinanceFinancingService)->syncFromOpenFinance();
 
     expect($fail['updated'])->toBe(0)
         ->and($fail['errors'])->not->toBeEmpty();
@@ -184,7 +184,7 @@ it('handles invalid non-array response from Open Finance directory', function ()
         'https://data.directory.openbankingbrasil.org.br/participants' => Http::response('texto-invalido', 200),
     ]);
 
-    $invalid = (new OpenFinanceFinancingService())->syncFromOpenFinance();
+    $invalid = (new OpenFinanceFinancingService)->syncFromOpenFinance();
 
     expect($invalid['updated'])->toBe(0)
         ->and($invalid['errors'])->toBe(['Resposta inválida do diretório Open Finance']);

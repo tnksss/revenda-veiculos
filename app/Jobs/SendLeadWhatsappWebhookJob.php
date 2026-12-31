@@ -51,7 +51,7 @@ class SendLeadWhatsappWebhookJob implements ShouldQueue
             : 'Contato Geral';
 
         $lines = [
-            "🚗 *Novo Lead Atribuído — Tobias Veículos*",
+            '🚗 *Novo Lead Atribuído — Tobias Veículos*',
             "Olá, *{$this->assignee->name}*! Um novo cliente aguarda seu atendimento:",
             '',
             "• *Cliente:* {$this->lead->name}",

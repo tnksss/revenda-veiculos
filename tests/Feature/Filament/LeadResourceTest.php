@@ -82,7 +82,7 @@ it('triggers exportCsv header action using ExportLeadsCsvAction', function () {
         ->shouldReceive('execute')
         ->once()
         ->withArgs(fn (Builder $query): bool => $query->count() === 1)
-        ->andReturn(response()->streamDownload(fn () => print("nome,telefone\nLead Export,42999998888"), 'leads.csv'));
+        ->andReturn(response()->streamDownload(fn () => print ("nome,telefone\nLead Export,42999998888"), 'leads.csv'));
 
     $this->actingAs($admin);
 

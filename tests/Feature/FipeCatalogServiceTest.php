@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Http;
 
 beforeEach(function () {
     Cache::flush();
-    $this->service = new FipeCatalogService();
+    $this->service = new FipeCatalogService;
 });
 
 it('fetches and caches brands from fipe api', function () {

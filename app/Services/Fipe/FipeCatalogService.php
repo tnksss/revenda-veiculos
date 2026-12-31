@@ -24,15 +24,16 @@ class FipeCatalogService
             try {
                 $response = Http::timeout(6)
                     ->acceptJson()
-                    ->get(self::BASE_URL . "/{$vehicleType}/brands");
+                    ->get(self::BASE_URL."/{$vehicleType}/brands");
 
                 if (! $response->successful()) {
                     return [];
                 }
 
                 $brands = [];
-                foreach ($response->json() as$item) {
-                    if (isset($item['code'], $item['name'])) {$brands[(string) $item['code']] = (string)$item['name'];
+                foreach ($response->json() as $item) {
+                    if (isset($item['code'], $item['name'])) {
+                        $brands[(string) $item['code']] = (string) $item['name'];
                     }
                 }
 
@@ -59,7 +60,7 @@ class FipeCatalogService
             try {
                 $response = Http::timeout(6)
                     ->acceptJson()
-                    ->get(self::BASE_URL . "/{$vehicleType}/brands/{$brandCode}/years");
+                    ->get(self::BASE_URL."/{$vehicleType}/brands/{$brandCode}/years");
 
                 if (! $response->successful()) {
                     return [];
@@ -92,7 +93,7 @@ class FipeCatalogService
             try {
                 $response = Http::timeout(6)
                     ->acceptJson()
-                    ->get(self::BASE_URL . "/{$vehicleType}/brands/{$brandCode}/years/{$yearCode}/models");
+                    ->get(self::BASE_URL."/{$vehicleType}/brands/{$brandCode}/years/{$yearCode}/models");
 
                 if (! $response->successful()) {
                     return [];
@@ -113,26 +114,26 @@ class FipeCatalogService
     }
 
     /** @return array<int|string, mixed> */
-
-    public function getModels(string $brandCode, string$vehicleType = 'cars'): array
+    public function getModels(string $brandCode, string $vehicleType = 'cars'): array
     {
         if ($brandCode === '') {
             return [];
         }
 
-        return Cache::remember("fipe:{$vehicleType}:brand:{$brandCode}:models", now()->addDay(), function () use ($brandCode,$vehicleType): array {
+        return Cache::remember("fipe:{$vehicleType}:brand:{$brandCode}:models", now()->addDay(), function () use ($brandCode, $vehicleType): array {
             try {
                 $response = Http::timeout(6)
                     ->acceptJson()
-                    ->get(self::BASE_URL . "/{$vehicleType}/brands/{$brandCode}/models");
+                    ->get(self::BASE_URL."/{$vehicleType}/brands/{$brandCode}/models");
 
                 if (! $response->successful()) {
                     return [];
                 }
 
                 $models = [];
-                foreach ($response->json() as$item) {
-                    if (isset($item['code'], $item['name'])) {$models[(string) $item['code']] = (string)$item['name'];
+                foreach ($response->json() as $item) {
+                    if (isset($item['code'], $item['name'])) {
+                        $models[(string) $item['code']] = (string) $item['name'];
                     }
                 }
 
@@ -146,25 +147,26 @@ class FipeCatalogService
     /**
      * @return array<string, string> [code => name]
      */
-    public function getYears(string $brandCode, string $modelCode, string$vehicleType = 'cars'): array
+    public function getYears(string $brandCode, string $modelCode, string $vehicleType = 'cars'): array
     {
-        if ($brandCode === '' ||$modelCode === '') {
+        if ($brandCode === '' || $modelCode === '') {
             return [];
         }
 
-        return Cache::remember("fipe:{$vehicleType}:brand:{$brandCode}:model:{$modelCode}:years", now()->addDay(), function () use ($brandCode, $modelCode,$vehicleType): array {
+        return Cache::remember("fipe:{$vehicleType}:brand:{$brandCode}:model:{$modelCode}:years", now()->addDay(), function () use ($brandCode, $modelCode, $vehicleType): array {
             try {
                 $response = Http::timeout(6)
                     ->acceptJson()
-                    ->get(self::BASE_URL . "/{$vehicleType}/brands/{$brandCode}/models/{$modelCode}/years");
+                    ->get(self::BASE_URL."/{$vehicleType}/brands/{$brandCode}/models/{$modelCode}/years");
 
                 if (! $response->successful()) {
                     return [];
                 }
 
                 $years = [];
-                foreach ($response->json() as$item) {
-                    if (isset($item['code'], $item['name'])) {$years[(string) $item['code']] = (string)$item['name'];
+                foreach ($response->json() as $item) {
+                    if (isset($item['code'], $item['name'])) {
+                        $years[(string) $item['code']] = (string) $item['name'];
                     }
                 }
 
@@ -178,25 +180,25 @@ class FipeCatalogService
     /**
      * @return array<string, mixed>|null
      */
-    public function getVehicleDetails(string $brandCode, string$modelCode, string $yearCode, string$vehicleType = 'cars'): ?array
+    public function getVehicleDetails(string $brandCode, string $modelCode, string $yearCode, string $vehicleType = 'cars'): ?array
     {
-        if ($brandCode === '' || $modelCode === '' ||$yearCode === '') {
+        if ($brandCode === '' || $modelCode === '' || $yearCode === '') {
             return null;
         }
 
-        return Cache::remember("fipe:{$vehicleType}:brand:{$brandCode}:model:{$modelCode}:year:{$yearCode}", now()->addHours(12), function () use ($brandCode,$modelCode, $yearCode,$vehicleType): ?array {
+        return Cache::remember("fipe:{$vehicleType}:brand:{$brandCode}:model:{$modelCode}:year:{$yearCode}", now()->addHours(12), function () use ($brandCode, $modelCode, $yearCode, $vehicleType): ?array {
             try {
                 $response = Http::timeout(6)
                     ->acceptJson()
-                    ->get(self::BASE_URL . "/{$vehicleType}/brands/{$brandCode}/models/{$modelCode}/years/{$yearCode}");
+                    ->get(self::BASE_URL."/{$vehicleType}/brands/{$brandCode}/models/{$modelCode}/years/{$yearCode}");
 
                 if (! $response->successful()) {
                     return null;
                 }
 
-                $data =$response->json();
+                $data = $response->json();
 
-                return is_array($data) ?$data : null;
+                return is_array($data) ? $data : null;
             } catch (Throwable) {
                 return null;
             }
@@ -210,7 +212,8 @@ class FipeCatalogService
      */
     public function parseModelAndVersion(string $fipeModelName): array
     {
-        $clean = trim($fipeModelName);$parts = preg_split('/\s+/', $clean, 2) ?: [$clean];
+        $clean = trim($fipeModelName);
+        $parts = preg_split('/\s+/', $clean, 2) ?: [$clean];
 
         $model = $parts[0];
         $version = $parts[1] ?? $clean;
@@ -243,7 +246,7 @@ class FipeCatalogService
 
     public function mapFipeFuelToEnum(?string $fipeFuel): ?FuelType
     {
-        if ($fipeFuel === null ||$fipeFuel === '') {
+        if ($fipeFuel === null || $fipeFuel === '') {
             return null;
         }
 

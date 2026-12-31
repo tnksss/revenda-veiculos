@@ -6,7 +6,7 @@ use App\Services\Media\PlateBlurService;
 use Illuminate\Support\Facades\Http;
 
 it('handles 429 retry, API failure, and exceptions in detectPlateBoxes', function () {
-    $tmp = tempnam(sys_get_temp_dir(), 'plate_test_') . '.jpg';
+    $tmp = tempnam(sys_get_temp_dir(), 'plate_test_').'.jpg';
     $img = imagecreatetruecolor(200, 100);
     imagejpeg($img, $tmp, 90);
     imagedestroy($img);
@@ -38,7 +38,7 @@ it('masks boxes in blur mode and cover mode and returns false for invalid files'
     $service = app(PlateBlurService::class);
     expect($service->maskBoxesInImage('/tmp/arquivo-inexistente-12345.jpg', []))->toBeFalse();
 
-    $tmp = tempnam(sys_get_temp_dir(), 'plate_mask_') . '.png';
+    $tmp = tempnam(sys_get_temp_dir(), 'plate_mask_').'.png';
     $img = imagecreatetruecolor(300, 150);
     imagepng($img, $tmp);
     imagedestroy($img);
@@ -55,7 +55,7 @@ it('masks boxes in blur mode and cover mode and returns false for invalid files'
 });
 
 it('resizes large images before uploading to plate recognizer and scales coordinates back', function () {
-    $tmp = tempnam(sys_get_temp_dir(), 'plate_large_') . '.jpg';
+    $tmp = tempnam(sys_get_temp_dir(), 'plate_large_').'.jpg';
     $img = imagecreatetruecolor(2000, 1000);
     imagejpeg($img, $tmp, 70);
     imagedestroy($img);

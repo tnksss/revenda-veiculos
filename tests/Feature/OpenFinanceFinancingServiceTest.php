@@ -15,7 +15,7 @@ it('returns error when open finance directory responds with http error', functio
         'https://data.directory.openbankingbrasil.org.br/participants' => Http::response([], 503),
     ]);
 
-    $result = (new OpenFinanceFinancingService())->syncFromOpenFinance();
+    $result = (new OpenFinanceFinancingService)->syncFromOpenFinance();
 
     expect($result['updated'])->toBe(0)
         ->and($result['checked'])->toBe(0)
@@ -27,7 +27,7 @@ it('returns error when open finance directory returns invalid json', function ()
         'https://data.directory.openbankingbrasil.org.br/participants' => Http::response('not-an-array', 200),
     ]);
 
-    $result = (new OpenFinanceFinancingService())->syncFromOpenFinance();
+    $result = (new OpenFinanceFinancingService)->syncFromOpenFinance();
 
     expect($result['updated'])->toBe(0)
         ->and($result['errors'][0])->toContain('Resposta inválida');
@@ -42,7 +42,7 @@ it('catches and logs exceptions thrown during directory sync', function () {
         ->once()
         ->withArgs(fn (string $msg, array $ctx): bool => str_contains($msg, 'OpenFinance sync falhou') && $ctx['message'] === 'network down');
 
-    $result = (new OpenFinanceFinancingService())->syncFromOpenFinance();
+    $result = (new OpenFinanceFinancingService)->syncFromOpenFinance();
 
     expect($result['updated'])->toBe(0)
         ->and($result['errors'])->toContain('network down');
@@ -164,7 +164,7 @@ it('syncs vehicle financing rates, skips manual banks, and reports unavailable e
         'https://api.santander.test/*' => Http::response([], 500),
     ]);
 
-    $result = (new OpenFinanceFinancingService())->syncFromOpenFinance();
+    $result = (new OpenFinanceFinancingService)->syncFromOpenFinance();
 
     expect($result['checked'])->toBe(3)
         ->and($result['updated'])->toBe(1)

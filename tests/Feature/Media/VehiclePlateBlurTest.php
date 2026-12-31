@@ -43,7 +43,7 @@ it('masks detected license plate area using Plate Recognizer coordinates', funct
         ], 200),
     ]);
 
-    $tmpPath = sys_get_temp_dir() . '/test_plate_' . uniqid() . '.png';
+    $tmpPath = sys_get_temp_dir().'/test_plate_'.uniqid().'.png';
     $img = imagecreatetruecolor(400, 300);
     $white = imagecolorallocate($img, 255, 255, 255);
     imagefill($img, 0, 0, $white);

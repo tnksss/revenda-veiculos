@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\UserRole;
+use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @property int $id
@@ -27,8 +29,9 @@ use Illuminate\Support\Carbon;
  */
 class User extends Authenticatable implements FilamentUser
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory;
+
     use Notifiable;
 
     protected $fillable = [
@@ -87,7 +90,7 @@ class User extends Authenticatable implements FilamentUser
             return null;
         }
 
-        return \Illuminate\Support\Facades\Storage::disk('public')->url($this->photo_path);
+        return Storage::disk('public')->url($this->photo_path);
     }
 
     public function initials(): string
@@ -96,6 +99,6 @@ class User extends Authenticatable implements FilamentUser
         $first = mb_substr($parts[0] ?? 'T', 0, 1);
         $last = count($parts) > 1 ? mb_substr((string) end($parts), 0, 1) : '';
 
-        return mb_strtoupper($first . $last);
+        return mb_strtoupper($first.$last);
     }
 }

@@ -12,6 +12,7 @@ use App\Enums\TransmissionType;
 use App\Enums\VehicleAcquisitionType;
 use App\Enums\VehicleStatus;
 use App\Observers\VehicleObserver;
+use Database\Factories\VehicleFactory;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -20,7 +21,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Spatie\Image\Enums\AlignPosition;
 use Spatie\Image\Enums\Fit;
@@ -42,8 +42,9 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 #[ObservedBy([VehicleObserver::class])]
 class Vehicle extends Model implements HasMedia
 {
-    /** @use HasFactory<\Database\Factories\VehicleFactory> */
+    /** @use HasFactory<VehicleFactory> */
     use HasFactory;
+
     use InteractsWithMedia;
     use SoftDeletes;
 

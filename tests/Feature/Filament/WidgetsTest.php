@@ -124,7 +124,7 @@ it('renders TopVehiclesTable and TrafficStatsOverview with recent site events', 
         'event_type' => 'vehicle_view',
         'vehicle_id' => $vehicle->id,
         'ip_hash' => 'hash-1',
-        'path' => '/veiculos/' . $vehicle->slug,
+        'path' => '/veiculos/'.$vehicle->slug,
         'created_at' => now(),
     ]);
 
@@ -132,7 +132,7 @@ it('renders TopVehiclesTable and TrafficStatsOverview with recent site events', 
         'event_type' => 'whatsapp_click',
         'vehicle_id' => $vehicle->id,
         'ip_hash' => 'hash-1',
-        'path' => '/veiculos/' . $vehicle->slug,
+        'path' => '/veiculos/'.$vehicle->slug,
         'created_at' => now(),
     ]);
 

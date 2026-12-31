@@ -27,12 +27,12 @@ class AnalyticsTracker
         }
 
         // Ignora painel administrativo e rotas internas do Livewire/assets
-        $path = $customPath ?? '/' . ltrim($request->path(), '/');
+        $path = $customPath ?? '/'.ltrim($request->path(), '/');
         if (Str::startsWith($path, ['/admin', '/livewire', '/_debugbar'])) {
             return false;
         }
 
-        $ipHash = hash('sha256', ($request->ip() ?? '0.0.0.0') . '|' . now()->toDateString() . '|' . config('app.key'));
+        $ipHash = hash('sha256', ($request->ip() ?? '0.0.0.0').'|'.now()->toDateString().'|'.config('app.key'));
 
         RecordSiteEventJob::dispatch([
             'vehicle_id' => $vehicleId,

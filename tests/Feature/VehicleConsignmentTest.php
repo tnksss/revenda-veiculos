@@ -9,6 +9,7 @@ use App\Enums\ConsignmentPayoutStatus;
 use App\Enums\UserRole;
 use App\Enums\VehicleAcquisitionType;
 use App\Enums\VehicleStatus;
+use App\Filament\Resources\VehicleResource\Pages\EditVehicle;
 use App\Filament\Widgets\InventoryOverviewWidget;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -111,7 +112,7 @@ it('saves vehicle edits in Filament even when transient FIPE helper fields are p
 
     $this->actingAs($admin);
 
-    Livewire::test(\App\Filament\Resources\VehicleResource\Pages\EditVehicle::class, [
+    Livewire::test(EditVehicle::class, [
         'record' => $vehicle->getRouteKey(),
     ])
         ->set('data.fipe_brand_code', '25')

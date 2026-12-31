@@ -25,7 +25,7 @@ it('redirects to the store whatsapp url when no assignee with phone is resolved'
         ->withArgs(fn (Vehicle $arg): bool => $arg->is($vehicle))
         ->andReturn(null);
 
-    $expectedMessage = "Olá! Tenho interesse no Honda Civic (2022/2023) anunciado no site.";
+    $expectedMessage = 'Olá! Tenho interesse no Honda Civic (2022/2023) anunciado no site.';
 
     $this->get(route('catalog.whatsapp', ['slug' => $vehicle->slug]))
         ->assertRedirect(StoreContact::whatsappUrl($expectedMessage));
@@ -49,7 +49,7 @@ it('redirects to the assigned seller whatsapp url when assignee has a phone', fu
         ->withArgs(fn (Vehicle $arg): bool => $arg->is($vehicle))
         ->andReturn($seller);
 
-    $expectedMessage = "Olá! Tenho interesse no Toyota Corolla (2021/2022) anunciado no site.";
+    $expectedMessage = 'Olá! Tenho interesse no Toyota Corolla (2021/2022) anunciado no site.';
 
     $this->get(route('catalog.whatsapp', ['slug' => $vehicle->slug]))
         ->assertRedirect(StoreContact::whatsappUrlTo('42999998888', $expectedMessage));

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\TransmissionType;
 use App\Enums\VehicleStatus;
 use App\Models\Vehicle;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -15,7 +16,7 @@ it('serves dynamic robots.txt blocking admin and pointing to sitemap', function 
         ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
         ->assertSee('User-agent: *')
         ->assertSee('Disallow: /admin')
-        ->assertSee('Sitemap: ' . url('/sitemap.xml'));
+        ->assertSee('Sitemap: '.url('/sitemap.xml'));
 });
 
 it('serves dynamic sitemap.xml listing only publicly visible vehicles and invalidates cache on changes', function () {
@@ -58,8 +59,8 @@ it('renders google search seo metadata and structured data on home page', functi
 });
 
 it('renders merchant listing structured data fields on vehicle detail page', function () {
-    $vehicle = \App\Models\Vehicle::factory()->create([
-        'status' => \App\Enums\VehicleStatus::Available,
+    $vehicle = Vehicle::factory()->create([
+        'status' => VehicleStatus::Available,
         'description' => null,
     ]);
 
@@ -84,21 +85,21 @@ it('renders local seo category pages with proper filtering', function () {
         'brand' => 'Hyundai',
         'model' => 'HB20-SEO-AUTO60',
         'price' => 55000,
-        'transmission' => \App\Enums\TransmissionType::Automatic,
+        'transmission' => TransmissionType::Automatic,
     ]);
 
     $manualMid = Vehicle::factory()->available()->create([
         'brand' => 'Volkswagen',
         'model' => 'Polo-SEO-MAN80',
         'price' => 80000,
-        'transmission' => \App\Enums\TransmissionType::Manual,
+        'transmission' => TransmissionType::Manual,
     ]);
 
     $expensive = Vehicle::factory()->available()->create([
         'brand' => 'Toyota',
         'model' => 'Hilux-SEO-EXP200',
         'price' => 200000,
-        'transmission' => \App\Enums\TransmissionType::Automatic,
+        'transmission' => TransmissionType::Automatic,
     ]);
 
     $this->get('/carros-automaticos')

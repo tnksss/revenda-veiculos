@@ -22,7 +22,7 @@ it('returns active team ordered by role and name in AboutController', function (
     User::factory()->create(['name' => 'Bruno Admin', 'role' => UserRole::Admin, 'is_active' => true]);
     User::factory()->create(['name' => 'Inativo', 'role' => UserRole::Seller, 'is_active' => false]);
 
-    $view = (new AboutController())();
+    $view = (new AboutController)();
     $team = $view->getData()['team'];
 
     expect($view->name())->toBe('pages.about')
@@ -36,7 +36,7 @@ it('serves robots.txt and sitemap.xml with publicly visible vehicles in SeoContr
     $visible = Vehicle::factory()->create(['status' => VehicleStatus::Available]);
     $hidden = Vehicle::factory()->create(['status' => VehicleStatus::Sold]);
 
-    $controller = new SeoController();
+    $controller = new SeoController;
 
     $robots = $controller->robots();
     expect($robots->getStatusCode())->toBe(200)
@@ -63,7 +63,7 @@ it('stores a lead via LeadController', function () {
         'message' => 'Quero agendar test drive.',
     ]);
 
-    $response = (new LeadController())->store($request, $vehicle->slug);
+    $response = (new LeadController)->store($request, $vehicle->slug);
 
     expect($response->getStatusCode())->toBe(302)
         ->and($response->getTargetUrl())->toContain($vehicle->slug);

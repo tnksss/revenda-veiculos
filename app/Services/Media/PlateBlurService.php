@@ -85,6 +85,7 @@ class PlateBlurService
 
                     if ($response->status() === 429 && $attempt < 3) {
                         usleep(1_250_000);
+
                         continue;
                     }
 
@@ -184,7 +185,7 @@ class PlateBlurService
         $resized = imagecreatetruecolor($targetW, $targetH);
         imagecopyresampled($resized, $source, 0, 0, 0, 0, $targetW, $targetH, $origW, $origH);
 
-        $tmpFile = sys_get_temp_dir() . '/fipe_plate_' . uniqid('', true) . '.jpg';
+        $tmpFile = sys_get_temp_dir().'/fipe_plate_'.uniqid('', true).'.jpg';
         $saved = imagejpeg($resized, $tmpFile, 82);
 
         imagedestroy($resized);
@@ -198,7 +199,7 @@ class PlateBlurService
     }
 
     /**
-     * @param array<int, array{xmin: int, ymin: int, xmax: int, ymax: int}> $boxes
+     * @param  array<int, array{xmin: int, ymin: int, xmax: int, ymax: int}>  $boxes
      */
     public function maskBoxesInImage(string $imagePath, array $boxes): bool
     {

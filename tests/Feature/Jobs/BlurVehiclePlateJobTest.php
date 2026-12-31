@@ -20,7 +20,7 @@ it('does nothing when media record does not exist', function () {
 it('does nothing when media is not in the gallery collection', function () {
     $vehicle = Vehicle::factory()->create();
 
-    $media = new Media();
+    $media = new Media;
     $media->model_type = $vehicle->getMorphClass();
     $media->model_id = $vehicle->id;
     $media->collection_name = 'documents';
@@ -44,7 +44,7 @@ it('does nothing when media is not in the gallery collection', function () {
 it('calls PlateBlurService processMedia when media is in the gallery collection', function () {
     $vehicle = Vehicle::factory()->create();
 
-    $media = new Media();
+    $media = new Media;
     $media->model_type = $vehicle->getMorphClass();
     $media->model_id = $vehicle->id;
     $media->collection_name = 'gallery';

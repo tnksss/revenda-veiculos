@@ -9,7 +9,7 @@ use App\Http\Requests\Public\VehicleFilterRequest;
 use Illuminate\Support\Facades\Validator;
 
 it('validates StoreLeadRequest rules and custom messages', function () {
-    $request = new StoreLeadRequest();
+    $request = new StoreLeadRequest;
 
     expect($request->authorize())->toBeTrue();
 
@@ -40,7 +40,7 @@ it('validates StoreLeadRequest rules and custom messages', function () {
 });
 
 it('validates VehicleFilterRequest rules with enums and sort options', function () {
-    $request = new VehicleFilterRequest();
+    $request = new VehicleFilterRequest;
 
     expect($request->authorize())->toBeTrue();
 

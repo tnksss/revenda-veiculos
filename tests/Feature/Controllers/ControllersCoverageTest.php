@@ -28,7 +28,7 @@ it('tracks valid events in TrackEventController and validates invalid payloads',
             && $customPath === '/veiculos/teste')
         ->andReturnTrue();
 
-    $controller = new TrackEventController();
+    $controller = new TrackEventController;
 
     $request = Request::create('/track-event', 'POST', [
         'event_type' => 'whatsapp_click',
@@ -61,7 +61,7 @@ it('redirects to assignee phone or store fallback in VehicleWhatsappRedirectCont
         ->once()
         ->andReturn($seller);
 
-    $controller = new VehicleWhatsappRedirectController();
+    $controller = new VehicleWhatsappRedirectController;
     $responseSeller = $controller($vehicle->slug, $serviceWithSeller);
 
     expect($responseSeller->getStatusCode())->toBe(302)
@@ -89,14 +89,14 @@ it('returns print sheet and share kit views with expected payload', function () 
         'price' => 145000,
     ]);
 
-    $printView = (new VehiclePrintSheetController())($vehicle);
+    $printView = (new VehiclePrintSheetController)($vehicle);
     $printData = $printView->getData();
 
     expect($printView->name())->toBe('admin.vehicles.print-sheet')
         ->and($printData['vehicle']->id)->toBe($vehicle->id)
         ->and($printData['publicUrl'])->toContain($vehicle->slug);
 
-    $shareView = (new VehicleShareKitController())($vehicle);
+    $shareView = (new VehicleShareKitController)($vehicle);
     $shareData = $shareView->getData();
 
     expect($shareView->name())->toBe('admin.vehicles.share-kit')

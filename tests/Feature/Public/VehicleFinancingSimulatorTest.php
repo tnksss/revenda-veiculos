@@ -19,7 +19,7 @@ class VehicleFinancingSimulatorTest extends TestCase
 
     public function test_calculator_computes_price_installment_with_tac_and_iof(): void
     {
-        $calculator = new VehicleFinancingCalculator();
+        $calculator = new VehicleFinancingCalculator;
 
         $result = $calculator->simulate(
             vehiclePrice: 60000.00,

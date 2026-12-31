@@ -9,6 +9,7 @@ use App\Jobs\SendLeadWhatsappWebhookJob;
 use App\Mail\NewLeadAlertMail;
 use App\Models\Lead;
 use App\Models\User;
+use App\Models\Vehicle;
 use App\Services\Leads\LeadDistributionService;
 use App\Support\StoreContact;
 use Filament\Notifications\Actions\Action;
@@ -23,7 +24,7 @@ class LeadObserver
             return;
         }
 
-        $vehicle = $lead->vehicle_id !== null ? \App\Models\Vehicle::query()->find($lead->vehicle_id) : null;
+        $vehicle = $lead->vehicle_id !== null ? Vehicle::query()->find($lead->vehicle_id) : null;
         $nextSeller = app(LeadDistributionService::class)->resolveNextAssignee($vehicle);
 
         if ($nextSeller !== null) {

@@ -7,6 +7,7 @@ namespace App\Filament\Resources;
 use App\Enums\UserRole;
 use App\Filament\Resources\UserResource\Pages;
 use App\Models\User;
+use App\Services\Leads\LeadDistributionService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -145,7 +146,7 @@ class UserResource extends Resource
                             return 'Fora da fila';
                         }
 
-                        $next = app(\App\Services\Leads\LeadDistributionService::class)->resolveNextAssignee();
+                        $next = app(LeadDistributionService::class)->resolveNextAssignee();
 
                         return $next?->id === $record->id ? 'Próximo da fila' : 'Na fila';
                     })

@@ -32,13 +32,13 @@ it('tracks valid events and returns 202 accepted', function () {
         ->withArgs(function (Request $request, string $eventType, ?int $vehicleId, ?string $customPath) use ($vehicle): bool {
             return $eventType === 'whatsapp_click'
                 && $vehicleId === $vehicle->id
-                && $customPath === '/veiculos/' . $vehicle->slug;
+                && $customPath === '/veiculos/'.$vehicle->slug;
         });
 
     $this->postJson(action(TrackEventController::class), [
         'event_type' => 'whatsapp_click',
         'vehicle_id' => $vehicle->id,
-        'path' => '/veiculos/' . $vehicle->slug,
+        'path' => '/veiculos/'.$vehicle->slug,
     ])
         ->assertStatus(202)
         ->assertExactJson(['ok' => true]);

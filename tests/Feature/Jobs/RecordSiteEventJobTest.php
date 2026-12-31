@@ -15,7 +15,7 @@ it('persists a site event record from payload with created_at timestamp', functi
     $job = new RecordSiteEventJob([
         'event_type' => 'whatsapp_click',
         'vehicle_id' => $vehicle->id,
-        'path' => '/veiculos/' . $vehicle->slug,
+        'path' => '/veiculos/'.$vehicle->slug,
     ]);
 
     $job->handle();
@@ -25,6 +25,6 @@ it('persists a site event record from payload with created_at timestamp', functi
     expect($event)->not->toBeNull()
         ->and($event->event_type)->toBe('whatsapp_click')
         ->and($event->vehicle_id)->toBe($vehicle->id)
-        ->and($event->path)->toBe('/veiculos/' . $vehicle->slug)
+        ->and($event->path)->toBe('/veiculos/'.$vehicle->slug)
         ->and($event->created_at)->not->toBeNull();
 });

@@ -31,7 +31,7 @@ it('covers FipeCatalogService API methods with Http::fake and empty/error fallba
         '*/brands' => Http::response([['code' => '59', 'name' => 'Toyota']], 200),
     ]);
 
-    $service = new FipeCatalogService();
+    $service = new FipeCatalogService;
 
     expect($service->getBrands())->toBe(['59' => 'Toyota'])
         ->and($service->getYearsByBrand(''))->toBe([])
@@ -139,7 +139,7 @@ it('covers LeadDistributionService direct consignment routing and whatsapp round
         'consignment_seller_id' => $directSeller->id,
     ]);
 
-    $service = new LeadDistributionService();
+    $service = new LeadDistributionService;
 
     expect($service->resolveNextAssignee($consigned)?->id)->toBe($directSeller->id)
         ->and($service->resolveAndAdvanceWhatsappAssignee($consigned)?->id)->toBe($directSeller->id);

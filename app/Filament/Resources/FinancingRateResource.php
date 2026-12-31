@@ -116,17 +116,17 @@ class FinancingRateResource extends Resource
                     ->weight('bold'),
                 Tables\Columns\TextColumn::make('min_monthly_rate')
                     ->label('Mínima')
-                    ->formatStateUsing(fn ($state): string => number_format((float) $state, 2, ',', '.') . '% a.m.')
+                    ->formatStateUsing(fn ($state): string => number_format((float) $state, 2, ',', '.').'% a.m.')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('avg_monthly_rate')
                     ->label('Média')
-                    ->formatStateUsing(fn ($state): string => number_format((float) $state, 2, ',', '.') . '% a.m.')
+                    ->formatStateUsing(fn ($state): string => number_format((float) $state, 2, ',', '.').'% a.m.')
                     ->badge()
                     ->color('info')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('max_monthly_rate')
                     ->label('Máxima')
-                    ->formatStateUsing(fn ($state): string => number_format((float) $state, 2, ',', '.') . '% a.m.')
+                    ->formatStateUsing(fn ($state): string => number_format((float) $state, 2, ',', '.').'% a.m.')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('tac_amount')
                     ->label('TAC Est.')
