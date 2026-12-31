@@ -49,7 +49,7 @@ it('serves dynamic sitemap.xml listing only publicly visible vehicles and invali
 it('renders google search seo metadata and structured data on home page', function () {
     $this->get(route('catalog.index'))
         ->assertOk()
-        ->assertSee('Tobias Veículos | Seminovos e Usados em Guarapuava - PR', false)
+        ->assertSee('Tobias Veículos | Loja de Veículos e Seminovos em Guarapuava - PR', false)
         ->assertSee('favicon-48x48.png', false)
         ->assertSee('favicon.png', false)
         ->assertSee('"@type":"WebSite"', false)

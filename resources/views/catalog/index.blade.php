@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
-@section('title', 'Tobias Veículos | Seminovos e Usados em Guarapuava - PR')
-@section('description', 'Compre seu carro seminovo ou usado na Tobias Veículos em Guarapuava-PR. Estoque selecionado com procedência verificada, financiamento facilitado e avaliação do seu usado.')
+@section('title', 'Tobias Veículos | Loja de Veículos e Seminovos em Guarapuava - PR')
+@section('description', 'Tobias Veículos é sua loja de veículos em Guarapuava - PR. Seminovos e usados selecionados com procedência verificada, financiamento facilitado e avaliação do seu usado.')
 
 @section('content')
 @php
@@ -22,7 +22,7 @@
                     Seminovos em Guarapuava - PR
                 </div>
                 <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
-                    Encontre seu próximo <span class="text-[#0033B3]">veículo</span>
+                    Sua loja de veículos em <span class="text-[#0033B3]">Guarapuava</span>
                 </h1>
                 <p class="text-slate-600 mt-2.5 text-base sm:text-lg max-w-2xl">
                     Seminovos selecionados com procedência e transparência para você fechar negócio com agilidade e confiança.

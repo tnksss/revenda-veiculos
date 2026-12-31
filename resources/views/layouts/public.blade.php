@@ -2,8 +2,8 @@
     $store = \App\Models\StoreSetting::current();
     $storeName = $store->name ?: 'Tobias Veículos';
     $nameParts = explode(' ', trim($storeName), 2);
-    $pageTitle = trim($__env->yieldContent('title')) ?: ($storeName . ' | Seminovos e Usados em Guarapuava - PR');
-    $pageDescription = trim($__env->yieldContent('description')) ?: ('Compre seu carro seminovo ou usado na ' . $storeName . ' em Guarapuava-PR. Estoque selecionado com procedência verificada, financiamento facilitado e avaliação do seu usado.');
+    $pageTitle = trim($__env->yieldContent('title')) ?: ($storeName . ' | Loja de Veículos e Seminovos em Guarapuava - PR');
+    $pageDescription = trim($__env->yieldContent('description')) ?: ($storeName . ' é sua loja de veículos em Guarapuava - PR. Seminovos e usados selecionados com procedência verificada, financiamento facilitado e avaliação do seu usado.');
     $ogImage = trim($__env->yieldContent('og_image')) ?: asset('og-cover.png');
     $logoAsset = null;
     foreach (['images/logo-tobias.png', 'images/logo-tobias.jpg', 'images/logo-tobias.webp', 'images/logo.png', 'logo-tobias.png', 'logo.png'] as $candidate) {
@@ -65,6 +65,7 @@
             '@context' => 'https://schema.org',
             '@type' => 'AutoDealer',
             'name' => $storeName,
+            'description' => $pageDescription,
             'url' => url('/'),
             'logo' => $logoAsset ?: asset('favicon.png'),
             'image' => asset('og-cover.png'),
