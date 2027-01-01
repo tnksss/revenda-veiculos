@@ -33,3 +33,9 @@ it('renders the mobile menu toggle in the public header', function () {
         ->assertSee('aria-label="Abrir menu"', false)
         ->assertSee('Área Restrita', false);
 });
+
+it('renders the floating whatsapp button on public pages', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('aria-label="Falar no WhatsApp"', false);
+});

@@ -249,6 +249,7 @@
             </div>
         </div>
     </footer>
+    <x-whatsapp-float />
     <x-cookie-banner />
 </body>
 </html>
