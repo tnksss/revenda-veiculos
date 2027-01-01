@@ -34,3 +34,11 @@ jobs:
             chmod -R 775 storage bootstrap/cache
             supervisorctl restart all
             git log --oneline -1
+
+      - name: Health check pós-deploy
+        run: |
+          sleep 5
+          home=$(curl -s -o /dev/null -w "%{http_code}" https://tobiasveiculos.com.br/)
+          notfound=$(curl -s -o /dev/null -w "%{http_code}" https://tobiasveiculos.com.br/pagina-que-nao-existe)
+          echo "home=$home 404=$notfound"
+          [ "$home" = "200" ] && [ "$notfound" = "404" ]
