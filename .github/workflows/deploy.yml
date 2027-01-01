@@ -1,0 +1,36 @@
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy produção
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_KEY }}
+          script: |
+            set -e
+            cd /var/www/tobias-veiculos
+            git fetch origin
+            git reset --hard origin/main
+            chown -R www-data:www-data /var/www/tobias-veiculos
+            sudo -u www-data composer install --no-dev --optimize-autoloader -q
+            sudo -u www-data php artisan migrate --force
+            sudo -u www-data php artisan optimize:clear
+            chmod -R 775 storage bootstrap/cache
+            supervisorctl restart all
+            git log --oneline -1
