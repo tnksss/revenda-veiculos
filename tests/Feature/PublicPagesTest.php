@@ -26,3 +26,10 @@ it('renders the custom 404 page with the marciano for unknown routes', function 
         ->assertSee('Nem o Marciano achou essa página', false)
         ->assertSee('images/marciano.png', false);
 });
+
+it('renders the mobile menu toggle in the public header', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('aria-label="Abrir menu"', false)
+        ->assertSee('Área Restrita', false);
+});
