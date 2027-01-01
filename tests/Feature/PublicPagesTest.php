@@ -19,3 +19,10 @@ it('includes the about page in sitemap.xml', function () {
         ->assertOk()
         ->assertSee(url('/sobre'));
 });
+
+it('renders the custom 404 page with the marciano for unknown routes', function () {
+    $this->get('/pagina-que-nao-existe')
+        ->assertNotFound()
+        ->assertSee('Nem o Marciano achou essa página', false)
+        ->assertSee('images/marciano.png', false);
+});
