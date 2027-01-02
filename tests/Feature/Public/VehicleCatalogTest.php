@@ -70,3 +70,14 @@ test('acessar detalhes de veiculo vendido ou em preparacao retorna 404', functio
     $this->get(route('catalog.show', $sold->slug))->assertNotFound();
     $this->get(route('catalog.show', $preparation->slug))->assertNotFound();
 });
+
+test('atalho todos mostra o total do estoque mesmo com filtro ativo', function (): void {
+    Vehicle::factory()->available()->create(['brand' => 'Honda', 'model' => 'Civic']);
+    Vehicle::factory()->available()->create(['brand' => 'Toyota', 'model' => 'Corolla']);
+    Vehicle::factory()->reserved()->create(['brand' => 'Fiat', 'model' => 'Mobi']);
+    Vehicle::factory()->sold()->create(['brand' => 'Ford', 'model' => 'Ka']);
+
+    $this->get(route('catalog.index', ['q' => 'Civic']))
+        ->assertOk()
+        ->assertSee('Todos (3)', false);
+});

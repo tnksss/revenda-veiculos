@@ -97,7 +97,7 @@
             <span class="text-slate-400 font-semibold uppercase tracking-wider mr-1">Atalhos:</span>
             <a href="{{ route('catalog.index') }}#estoque"
                class="px-3 py-1.5 rounded-full border font-semibold transition {{ !$hasActiveFilters ? 'bg-[#0033B3] text-white border-[#0033B3]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#0033B3] hover:text-[#0033B3]' }}">
-                Todos ({{ $vehicles->total() }})
+                Todos ({{ $totalVehicles }})
             </a>
             <a href="{{ route('catalog.index', ['max_price' => 35000]) }}#estoque"
                class="px-3 py-1.5 rounded-full border font-semibold transition {{ ($filters['max_price'] ?? '') == '35000' ? 'bg-[#0033B3] text-white border-[#0033B3]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#0033B3] hover:text-[#0033B3]' }}">

@@ -60,6 +60,7 @@ class VehicleCatalogController extends Controller
 
         return view('catalog.index', [
             'vehicles' => $vehicles,
+            'totalVehicles' => Vehicle::query()->publiclyVisible()->count(),
             'filters' => $filters,
             'fuelTypes' => FuelType::cases(),
             'transmissionTypes' => TransmissionType::cases(),
@@ -120,6 +121,7 @@ class VehicleCatalogController extends Controller
 
         return view('catalog.index', [
             'vehicles' => $vehicles,
+            'totalVehicles' => Vehicle::query()->publiclyVisible()->count(),
             'filters' => $config['filters'],
             'fuelTypes' => FuelType::cases(),
             'transmissionTypes' => TransmissionType::cases(),
