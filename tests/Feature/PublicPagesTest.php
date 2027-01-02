@@ -39,3 +39,9 @@ it('renders the floating whatsapp button on public pages', function () {
         ->assertOk()
         ->assertSee('aria-label="Falar no WhatsApp"', false);
 });
+
+it('links the privacy policy in the footer', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee(route('pages.privacy'), false);
+});

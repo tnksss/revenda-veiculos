@@ -245,6 +245,7 @@
                 </div>
                 <p class="text-xs text-slate-400">
                     &copy; {{ date('Y') }} {{ $storeName }}. Todos os direitos reservados.
+                    <a href="{{ route('pages.privacy') }}" class="underline hover:text-slate-600 transition">Política de Privacidade</a>
                 </p>
             </div>
         </div>
